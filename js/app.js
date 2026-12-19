@@ -1,11 +1,12 @@
-// 页面主逻辑：加载数据和模型 → 开始识别后按 SCAN_FPS 连续取帧 → 连续帧确认 → 按目标卡组给出四色提示。
+// 页面主逻辑：加载数据和模型 → 开始识别后按 SCAN_FPS 连续取帧 → 自动找卡并拉正 → 连续帧确认 → 按目标卡组给出四色提示。
 import { CONFIG } from './config.js';
 import { Camera } from './camera.js';
 import { Embedder } from './embedder.js';
-import { Matcher, parseEmbeddings } from './matcher.js';
+import { Matcher, parseEmbeddings, isConfident, pickBest } from './matcher.js';
+import { Detector } from './detector.js';
 import { Stabilizer, State } from './stabilizer.js';
 import { Deck } from './deck.js';
-import { toSquareImageData } from './preprocess.js';
+import { toSquareImageData, grabFrame, rectToQuad, centerCardRects } from './preprocess.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = {
@@ -39,6 +40,7 @@ const VERDICT_TEXT = {
 
 const camera = new Camera(ui.video);
 const embedder = new Embedder();
+const detector = new Detector();
 const stabilizer = new Stabilizer({
   window: CONFIG.STABLE_WINDOW,
   agree: CONFIG.STABLE_AGREE,
@@ -74,7 +76,7 @@ async function loadAll() {
     fetchOk(CONFIG.DATA.embeddings).then((r) => r.arrayBuffer()),
     fetchOk(CONFIG.DATA.deck).then((r) => r.json()),
   ]);
-  matcher = new Matcher(cardsJson.cards, parseEmbeddings(embBuf));
+  matcher = new Matcher(cardsJson.cards, parseEmbeddings(embBuf), { globalWeight: CONFIG.SCORE_GLOBAL_WEIGHT });
   cardById = new Map(cardsJson.cards.map((c) => [c.id, c]));
   deck = new Deck(deckJson);
   renderDeck();
@@ -86,6 +88,8 @@ async function loadAll() {
   await embedder.init();
   setStatus(`准备就绪：卡牌库 ${matcher.cards.length} 张。点「开始识别」`, 'ready');
   ui.startBtn.disabled = false;
+  // 找卡模块在后台加载；加载完之前只看识别框里的画面
+  detector.init().catch((err) => console.warn('找卡模块加载失败，只用识别框识别：', err));
 }
 
 function beep() {
@@ -160,19 +164,57 @@ function renderDeck() {
   ui.undoBtn.disabled = deck.history.length === 0;
 }
 
-function showDebug(top, ms) {
+const SOURCE_TEXT = { detected: '自动找到的卡', guide: '识别框', whole: '整张图' };
+
+function showDebug(top, ms, source) {
   ui.debug.textContent =
-    top.map((t) => `${t.card.name} No.${t.card.number} ${t.score.toFixed(3)}`).join('  |  ') + `   (${Math.round(ms)} ms)`;
+    top.map((t) => `${t.card.name} No.${t.card.number} ${t.score.toFixed(3)}`).join('  |  ') +
+    `   (${Math.round(ms)} ms${source ? '，' + SOURCE_TEXT[source] : ''})`;
+}
+
+/**
+ * 摄像头模式：取当前帧，在识别框附近找卡并拉正，返回要识别的候选图：
+ * 找到卡时先给拉正后的卡，再给识别框本身（前一个不可信时才会用到）；找不到卡只给识别框。
+ */
+async function frameInputs() {
+  const guide = camera.guideRect();
+  if (!detector.ready) return [{ image: toSquareImageData(ui.video, guide), source: 'guide' }];
+  const { frame, scale } = grabFrame(ui.video, CONFIG.FRAME_SIDE);
+  const g = { x: guide.x * scale, y: guide.y * scale, w: guide.w * scale, h: guide.h * scale };
+  const { items } = await detector.detect(frame, { maxQuads: 3, extra: [rectToQuad(g)] });
+  // 取中心在识别框内、且大小不太小的四边形里最大的一个
+  const pick = items.find((it) => {
+    if (it.kind !== 'detected') return false;
+    const cx = it.quad.reduce((a, p) => a + p[0], 0) / 4;
+    const cy = it.quad.reduce((a, p) => a + p[1], 0) / 4;
+    const xs = it.quad.map((p) => p[0]);
+    const ys = it.quad.map((p) => p[1]);
+    const area = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+    return cx > g.x && cx < g.x + g.w && cy > g.y && cy < g.y + g.h && area > 0.25 * g.w * g.h;
+  });
+  const guideItem = items[items.length - 1];
+  return [pick, guideItem].filter(Boolean).map((it) => ({ image: it.image, source: it.kind }));
+}
+
+/** 依次识别候选图，遇到可信结果就停（多数帧只算一次模型）；都不可信时取分数最高的 */
+async function recognizeInputs(inputs) {
+  const runs = [];
+  for (const input of inputs) {
+    const { vec } = await embedder.embed(toSquareImageData(input.image));
+    const top = matcher.topK(vec, 3);
+    runs.push({ top, source: input.source });
+    if (isConfident(top, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN)) break;
+  }
+  return pickBest(runs, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN);
 }
 
 async function scanOnce() {
   if (!scanning || busy || ui.video.readyState < 2) return;
   busy = true; // 模型还在算上一帧时直接跳过这一帧，延迟不会越积越多
   try {
-    const imageData = toSquareImageData(ui.video, camera.guideRect());
-    const { vec, ms } = await embedder.embed(imageData);
-    const top = matcher.topK(vec, 3);
-    showDebug(top, ms);
+    const t0 = performance.now();
+    const { top, source } = await recognizeInputs(await frameInputs());
+    showDebug(top, performance.now() - t0, source);
     const { state, result, changed } = stabilizer.push(top);
     if (changed) {
       seeingFrames = 0;
@@ -189,7 +231,7 @@ async function scanOnce() {
     ui.guide.dataset.state = state;
     if (state === State.LOCKED) setStatus('已识别。换下一张卡即可', 'ready');
     else if (state === State.SEEING) setStatus('识别中，请保持卡牌静止…', 'busy');
-    else setStatus('请把卡牌竖着放进框内', 'idle');
+    else setStatus('请把卡牌放进框内', 'idle');
   } catch (err) {
     setStatus(err.message, 'error');
   } finally {
@@ -205,7 +247,7 @@ async function startScan() {
     scanning = true;
     timer = setInterval(scanOnce, 1000 / CONFIG.SCAN_FPS);
     ui.startBtn.textContent = '停止识别';
-    setStatus('请把卡牌竖着放进框内');
+    setStatus('请把卡牌放进框内');
   } catch (err) {
     setStatus(`无法打开摄像头：${err.message}。可以用下面的「拍照 / 选图识别」`, 'error');
   }
@@ -220,14 +262,29 @@ function stopScan() {
   setStatus('已停止', 'idle');
 }
 
-// 拍照或选图识别：整张图当作卡牌，单张直接给结果（分数不够则提示认不出）
+// 拍照或选图识别：先在照片里找卡（可能有几个候选框），再加上画面中央的几个卡牌比例框和整张图，
+// 每个都识别一次，取最可信的结果。单张直接给结果（都不可信则提示认不出）。
 async function recognizePhoto(file) {
   setStatus('正在识别照片…', 'busy');
+  const t0 = performance.now();
   const bmp = await createImageBitmap(file);
-  const { vec, ms } = await embedder.embed(toSquareImageData(bmp));
-  const top = matcher.topK(vec, 3);
-  showDebug(top, ms);
-  const ok = !top[0].card.reject && top[0].score >= CONFIG.MIN_SCORE && (top.length < 2 || top[0].score - top[1].score >= CONFIG.MIN_MARGIN);
+  const inputs = [];
+  if (detector.ready) {
+    const { frame } = grabFrame(bmp, CONFIG.FRAME_SIDE);
+    const extra = centerCardRects(frame.width, frame.height).map(rectToQuad);
+    const { items } = await detector.detect(frame, { maxQuads: CONFIG.PHOTO_MAX_QUADS, extra });
+    for (const it of items) inputs.push({ image: toSquareImageData(it.image), source: it.kind });
+  }
+  inputs.push({ image: toSquareImageData(bmp), source: 'whole' });
+  const runs = [];
+  for (const input of inputs) {
+    const { vec } = await embedder.embed(input.image);
+    runs.push({ top: matcher.topK(vec, 3), source: input.source });
+  }
+  const best = pickBest(runs, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN);
+  const top = best.top;
+  showDebug(top, performance.now() - t0, best.source);
+  const ok = isConfident(top, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN);
   showResult(ok ? top[0] : 'unknown');
   if (ok && deck.check(top[0].card.id).status === 'need') beep();
   setStatus(ok ? '识别完成' : '认不出这张照片，请拍得近一些、正一些', ok ? 'ready' : 'busy');

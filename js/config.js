@@ -21,10 +21,25 @@ export const CONFIG = {
   STABLE_WINDOW: 4,
   STABLE_AGREE: 3,
   // 去中心化后的相似度门槛，以及第一名领先第二名的最小差距。
-  // 参考：客户视频里手持、模糊、有手指遮挡的 Lt. Surge 卡，正确结果得分 0.26–0.35，第二名低 0.01–0.09。
-  // 卡牌静止放进识别框时分数会更高；正式演示前用真卡再调。
-  MIN_SCORE: 0.2,
-  MIN_MARGIN: 0.02,
+  // 分数 = 整体特征相似度 × SCORE_GLOBAL_WEIGHT + 各区块相似度平均 × (1 - SCORE_GLOBAL_WEIGHT)。
+  // 2026-12 用网上 20 张实拍图 + 3 帧客户视频、× 4 个方向（约 100 次）调过：
+  // 0.4 / 0.05 时认对 85 次、认错 2 次（都是金色 Lucario：库里的金卡图是平涂黄色，和实物差别大）。
+  MIN_SCORE: 0.4,
+  MIN_MARGIN: 0.05,
+  SCORE_GLOBAL_WEIGHT: 0.5,
+  // 卡面切成几行几列做分块比对（改了要重新生成 embeddings.bin）
+  REGION_ROWS: 3,
+  REGION_COLS: 2,
+
+  // 自动找卡：在画面里找 63:88 的四边形，拉正后再识别。
+  // 找卡时把画面缩到这个长边再处理（越小越快）；拉正后的卡图尺寸
+  DETECT_SIDE: 480,
+  WARP_SIZE: [252, 352],
+  // 送给找卡 Worker 的画面最大长边（拉正用这张图，太小会糊）
+  FRAME_SIDE: 1024,
+  // 照片模式最多试几个找到的四边形
+  PHOTO_MAX_QUADS: 4,
+
   // 已显示结果后，连续 RELEASE 帧认不出这张卡就清空结果，等下一张
   RELEASE_FRAMES: 3,
   // 框里有东西但这么多帧都没确认出结果，就提示“认不出”（5 fps 下约 2 秒）

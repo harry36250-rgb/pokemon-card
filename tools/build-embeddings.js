@@ -2,7 +2,7 @@
 // 与网页识别共用 Embedder 和 toSquareImageData，保证库向量和摄像头向量处在同一空间。
 import { CONFIG } from '../js/config.js';
 import { Embedder } from '../js/embedder.js';
-import { toSquareImageData } from '../js/preprocess.js';
+import { toSquareImageData, rotated } from '../js/preprocess.js';
 import { packEmbeddings, parseEmbeddings, Matcher } from '../js/matcher.js';
 
 const logEl = document.getElementById('log');
@@ -26,22 +26,28 @@ async function run() {
   log('加载模型…');
   await embedder.init();
 
-  const vectors = [];
+  // 两个方向：先写全库正放，再写全库倒放（180°），matcher 按 行号 % 卡数 对应到卡
+  const ANGLES = [0, 180];
+  const byAngle = ANGLES.map(() => []);
   const t0 = performance.now();
   for (const [i, card] of cards.entries()) {
     const img = await loadImage('../' + card.image);
-    const { vec } = await embedder.embed(toSquareImageData(img));
-    vectors.push(vec);
+    for (const [a, deg] of ANGLES.entries()) {
+      const { vec } = await embedder.embed(toSquareImageData(deg ? rotated(img, deg) : img));
+      byAngle[a].push(vec);
+    }
     log(`${i + 1}/${cards.length} ${card.id} ${card.name}`);
   }
-  const d = vectors[0].length;
-  log(`完成，维度 ${d}，耗时 ${((performance.now() - t0) / 1000).toFixed(1)} 秒`);
+  const vectors = byAngle.flat();
+  const parts = 1 + CONFIG.REGION_ROWS * CONFIG.REGION_COLS;
+  const d = vectors[0].length / parts;
+  log(`完成，${ANGLES.length} 个方向，${parts} 段 × ${d} 维，耗时 ${((performance.now() - t0) / 1000).toFixed(1)} 秒`);
 
   // 自检：每张卡自己检索自己应该排第一；同时给出与最相似的另一张卡的分数，帮助设置门槛
-  const buf = packEmbeddings(vectors, d);
-  const matcher = new Matcher(cards, parseEmbeddings(buf.slice(0)));
+  const buf = packEmbeddings(vectors, d, parts);
+  const matcher = new Matcher(cards, parseEmbeddings(buf.slice(0)), { globalWeight: CONFIG.SCORE_GLOBAL_WEIGHT });
   let closest = 0;
-  for (const [i, v] of vectors.entries()) {
+  for (const [i, v] of byAngle[0].entries()) {
     const top = matcher.topK(v, 2);
     if (top[0].index !== i) log(`⚠ ${cards[i].id} 自检失败，排第一的是 ${top[0].card.id}`);
     closest = Math.max(closest, top[1] ? top[1].score : 0);
@@ -52,6 +58,7 @@ async function run() {
   a.href = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
   a.download = 'embeddings.bin';
   a.click();
+  window.__embeddings = buf; // 供自动化脚本读取
   log('已下载 embeddings.bin，请放到 data/ 目录');
 }
 

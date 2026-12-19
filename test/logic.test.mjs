@@ -76,3 +76,30 @@ test('卡组：需要 / 已集齐 / 不需要，收下、撤销、重置、刷�
   assert.equal(d.check('C1').have, 1);
   assert.deepEqual([d.summary().have, d.summary().need], [2, 3]);
 });
+
+test('分块特征：一块被反光盖住时，靠其余区块仍能认对', async () => {
+  const { pickBest, isConfident } = await import('../js/matcher.js');
+  const D = 8;
+  const parts = 3;
+  const rnd = (seed) => Float32Array.from({ length: D * parts }, (_, i) => Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453 % 1);
+  const lib = [rnd(1), rnd(2), rnd(3), rnd(4)];
+  const m = new Matcher([card(0), card(1), card(2), card(3)], parseEmbeddings(packEmbeddings(lib, D, parts)), { globalWeight: 0.4 });
+  assert.equal(m.parts, 3);
+  // 第 2 张卡的查询：最后一块换成第 0 张卡的内容（模拟这一块被反光遮住）
+  const q = Float32Array.from(lib[2]);
+  q.set(lib[0].subarray(2 * D, 3 * D), 2 * D);
+  const top = m.topK(q, 2);
+  assert.equal(top[0].index, 2);
+  // pickBest：优先取可信的候选，其次取分数最高的
+  const confident = { top: [{ score: 0.6, card: card(1) }, { score: 0.3, card: card(2) }], source: 'a' };
+  const higherButBack = { top: [{ score: 0.9, card: { id: 'card-back', reject: true } }, { score: 0.1, card: card(2) }], source: 'b' };
+  assert.equal(isConfident(higherButBack.top, 0.4, 0.05), false);
+  assert.equal(pickBest([higherButBack, confident], 0.4, 0.05).source, 'a');
+  assert.equal(pickBest([higherButBack], 0.4, 0.05).source, 'b');
+});
+
+test('向量文件 float16 存储误差很小', () => {
+  const v = [Float32Array.from([0.123456, -3.5, 12.25, 0.001])];
+  const back = parseEmbeddings(packEmbeddings(v, 4)).vectors;
+  v[0].forEach((x, i) => assert.ok(Math.abs(back[i] - x) <= Math.abs(x) * 1e-3 + 1e-4, `${x} → ${back[i]}`));
+});
