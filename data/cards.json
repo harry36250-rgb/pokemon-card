@@ -1,0 +1,1509 @@
+{
+  "source": "TCGdex",
+  "cards": [
+    {
+      "id": "me01-001",
+      "name": "Bulbasaur",
+      "number": "001",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-001.webp"
+    },
+    {
+      "id": "me01-002",
+      "name": "Ivysaur",
+      "number": "002",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-002.webp"
+    },
+    {
+      "id": "me01-003",
+      "name": "Mega Venusaur ex",
+      "number": "003",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-003.webp"
+    },
+    {
+      "id": "me01-004",
+      "name": "Exeggcute",
+      "number": "004",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-004.webp"
+    },
+    {
+      "id": "me01-005",
+      "name": "Exeggutor",
+      "number": "005",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-005.webp"
+    },
+    {
+      "id": "me01-006",
+      "name": "Tangela",
+      "number": "006",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-006.webp"
+    },
+    {
+      "id": "me01-007",
+      "name": "Tangrowth",
+      "number": "007",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-007.webp"
+    },
+    {
+      "id": "me01-008",
+      "name": "Chikorita",
+      "number": "008",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-008.webp"
+    },
+    {
+      "id": "me01-009",
+      "name": "Bayleef",
+      "number": "009",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-009.webp"
+    },
+    {
+      "id": "me01-010",
+      "name": "Meganium",
+      "number": "010",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-010.webp"
+    },
+    {
+      "id": "me01-011",
+      "name": "Shuckle",
+      "number": "011",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-011.webp"
+    },
+    {
+      "id": "me01-012",
+      "name": "Celebi",
+      "number": "012",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-012.webp"
+    },
+    {
+      "id": "me01-013",
+      "name": "Seedot",
+      "number": "013",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-013.webp"
+    },
+    {
+      "id": "me01-014",
+      "name": "Nuzleaf",
+      "number": "014",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-014.webp"
+    },
+    {
+      "id": "me01-015",
+      "name": "Shiftry",
+      "number": "015",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-015.webp"
+    },
+    {
+      "id": "me01-016",
+      "name": "Nincada",
+      "number": "016",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-016.webp"
+    },
+    {
+      "id": "me01-017",
+      "name": "Ninjask",
+      "number": "017",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-017.webp"
+    },
+    {
+      "id": "me01-018",
+      "name": "Dhelmise",
+      "number": "018",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-018.webp"
+    },
+    {
+      "id": "me01-019",
+      "name": "Vulpix",
+      "number": "019",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-019.webp"
+    },
+    {
+      "id": "me01-020",
+      "name": "Ninetales",
+      "number": "020",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-020.webp"
+    },
+    {
+      "id": "me01-021",
+      "name": "Numel",
+      "number": "021",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-021.webp"
+    },
+    {
+      "id": "me01-022",
+      "name": "Mega Camerupt ex",
+      "number": "022",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-022.webp"
+    },
+    {
+      "id": "me01-023",
+      "name": "Litleo",
+      "number": "023",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-023.webp"
+    },
+    {
+      "id": "me01-024",
+      "name": "Pyroar",
+      "number": "024",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-024.webp"
+    },
+    {
+      "id": "me01-025",
+      "name": "Volcanion",
+      "number": "025",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-025.webp"
+    },
+    {
+      "id": "me01-026",
+      "name": "Scorbunny",
+      "number": "026",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-026.webp"
+    },
+    {
+      "id": "me01-027",
+      "name": "Raboot",
+      "number": "027",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-027.webp"
+    },
+    {
+      "id": "me01-028",
+      "name": "Cinderace",
+      "number": "028",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-028.webp"
+    },
+    {
+      "id": "me01-029",
+      "name": "Sizzlipede",
+      "number": "029",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-029.webp"
+    },
+    {
+      "id": "me01-030",
+      "name": "Centiskorch",
+      "number": "030",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-030.webp"
+    },
+    {
+      "id": "me01-031",
+      "name": "Chi-Yu",
+      "number": "031",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-031.webp"
+    },
+    {
+      "id": "me01-032",
+      "name": "Mantine",
+      "number": "032",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-032.webp"
+    },
+    {
+      "id": "me01-033",
+      "name": "Corphish",
+      "number": "033",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-033.webp"
+    },
+    {
+      "id": "me01-034",
+      "name": "Kyogre",
+      "number": "034",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-034.webp"
+    },
+    {
+      "id": "me01-035",
+      "name": "Snover",
+      "number": "035",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-035.webp"
+    },
+    {
+      "id": "me01-036",
+      "name": "Mega Abomasnow ex",
+      "number": "036",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-036.webp"
+    },
+    {
+      "id": "me01-037",
+      "name": "Clauncher",
+      "number": "037",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-037.webp"
+    },
+    {
+      "id": "me01-038",
+      "name": "Clawitzer",
+      "number": "038",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-038.webp"
+    },
+    {
+      "id": "me01-039",
+      "name": "Sobble",
+      "number": "039",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-039.webp"
+    },
+    {
+      "id": "me01-040",
+      "name": "Drizzile",
+      "number": "040",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-040.webp"
+    },
+    {
+      "id": "me01-041",
+      "name": "Inteleon",
+      "number": "041",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-041.webp"
+    },
+    {
+      "id": "me01-042",
+      "name": "Snom",
+      "number": "042",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-042.webp"
+    },
+    {
+      "id": "me01-043",
+      "name": "Frosmoth",
+      "number": "043",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-043.webp"
+    },
+    {
+      "id": "me01-044",
+      "name": "Eiscue",
+      "number": "044",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-044.webp"
+    },
+    {
+      "id": "me01-045",
+      "name": "Magnemite",
+      "number": "045",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-045.webp"
+    },
+    {
+      "id": "me01-046",
+      "name": "Magneton",
+      "number": "046",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-046.webp"
+    },
+    {
+      "id": "me01-047",
+      "name": "Magnezone",
+      "number": "047",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-047.webp"
+    },
+    {
+      "id": "me01-048",
+      "name": "Raikou",
+      "number": "048",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-048.webp"
+    },
+    {
+      "id": "me01-049",
+      "name": "Electrike",
+      "number": "049",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-049.webp"
+    },
+    {
+      "id": "me01-050",
+      "name": "Mega Manectric ex",
+      "number": "050",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-050.webp"
+    },
+    {
+      "id": "me01-051",
+      "name": "Pachirisu",
+      "number": "051",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-051.webp"
+    },
+    {
+      "id": "me01-052",
+      "name": "Helioptile",
+      "number": "052",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-052.webp"
+    },
+    {
+      "id": "me01-053",
+      "name": "Heliolisk",
+      "number": "053",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-053.webp"
+    },
+    {
+      "id": "me01-054",
+      "name": "Abra",
+      "number": "054",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-054.webp"
+    },
+    {
+      "id": "me01-055",
+      "name": "Kadabra",
+      "number": "055",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-055.webp"
+    },
+    {
+      "id": "me01-056",
+      "name": "Alakazam",
+      "number": "056",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-056.webp"
+    },
+    {
+      "id": "me01-057",
+      "name": "Jynx",
+      "number": "057",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-057.webp"
+    },
+    {
+      "id": "me01-058",
+      "name": "Ralts",
+      "number": "058",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-058.webp"
+    },
+    {
+      "id": "me01-059",
+      "name": "Kirlia",
+      "number": "059",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-059.webp"
+    },
+    {
+      "id": "me01-060",
+      "name": "Mega Gardevoir ex",
+      "number": "060",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-060.webp"
+    },
+    {
+      "id": "me01-061",
+      "name": "Shedinja",
+      "number": "061",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-061.webp"
+    },
+    {
+      "id": "me01-062",
+      "name": "Spoink",
+      "number": "062",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-062.webp"
+    },
+    {
+      "id": "me01-063",
+      "name": "Grumpig",
+      "number": "063",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-063.webp"
+    },
+    {
+      "id": "me01-064",
+      "name": "Xerneas",
+      "number": "064",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-064.webp"
+    },
+    {
+      "id": "me01-065",
+      "name": "Greavard",
+      "number": "065",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-065.webp"
+    },
+    {
+      "id": "me01-066",
+      "name": "Houndstone",
+      "number": "066",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-066.webp"
+    },
+    {
+      "id": "me01-067",
+      "name": "Gimmighoul",
+      "number": "067",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-067.webp"
+    },
+    {
+      "id": "me01-068",
+      "name": "Sandshrew",
+      "number": "068",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-068.webp"
+    },
+    {
+      "id": "me01-069",
+      "name": "Sandslash",
+      "number": "069",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-069.webp"
+    },
+    {
+      "id": "me01-070",
+      "name": "Onix",
+      "number": "070",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-070.webp"
+    },
+    {
+      "id": "me01-071",
+      "name": "Tyrogue",
+      "number": "071",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-071.webp"
+    },
+    {
+      "id": "me01-072",
+      "name": "Makuhita",
+      "number": "072",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-072.webp"
+    },
+    {
+      "id": "me01-073",
+      "name": "Hariyama",
+      "number": "073",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-073.webp"
+    },
+    {
+      "id": "me01-074",
+      "name": "Lunatone",
+      "number": "074",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-074.webp"
+    },
+    {
+      "id": "me01-075",
+      "name": "Solrock",
+      "number": "075",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-075.webp"
+    },
+    {
+      "id": "me01-076",
+      "name": "Riolu",
+      "number": "076",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-076.webp"
+    },
+    {
+      "id": "me01-077",
+      "name": "Mega Lucario ex",
+      "number": "077",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-077.webp"
+    },
+    {
+      "id": "me01-078",
+      "name": "Croagunk",
+      "number": "078",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-078.webp"
+    },
+    {
+      "id": "me01-079",
+      "name": "Toxicroak",
+      "number": "079",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-079.webp"
+    },
+    {
+      "id": "me01-080",
+      "name": "Marshadow",
+      "number": "080",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-080.webp"
+    },
+    {
+      "id": "me01-081",
+      "name": "Stonjourner",
+      "number": "081",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-081.webp"
+    },
+    {
+      "id": "me01-082",
+      "name": "Nacli",
+      "number": "082",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-082.webp"
+    },
+    {
+      "id": "me01-083",
+      "name": "Naclstack",
+      "number": "083",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-083.webp"
+    },
+    {
+      "id": "me01-084",
+      "name": "Garganacl",
+      "number": "084",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-084.webp"
+    },
+    {
+      "id": "me01-085",
+      "name": "Crawdaunt",
+      "number": "085",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-085.webp"
+    },
+    {
+      "id": "me01-086",
+      "name": "Mega Absol ex",
+      "number": "086",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-086.webp"
+    },
+    {
+      "id": "me01-087",
+      "name": "Spiritomb",
+      "number": "087",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-087.webp"
+    },
+    {
+      "id": "me01-088",
+      "name": "Yveltal",
+      "number": "088",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-088.webp"
+    },
+    {
+      "id": "me01-089",
+      "name": "Nickit",
+      "number": "089",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-089.webp"
+    },
+    {
+      "id": "me01-090",
+      "name": "Thievul",
+      "number": "090",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-090.webp"
+    },
+    {
+      "id": "me01-091",
+      "name": "Shroodle",
+      "number": "091",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-091.webp"
+    },
+    {
+      "id": "me01-092",
+      "name": "Grafaiai",
+      "number": "092",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-092.webp"
+    },
+    {
+      "id": "me01-093",
+      "name": "Steelix",
+      "number": "093",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-093.webp"
+    },
+    {
+      "id": "me01-094",
+      "name": "Mega Mawile ex",
+      "number": "094",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-094.webp"
+    },
+    {
+      "id": "me01-095",
+      "name": "Dialga",
+      "number": "095",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-095.webp"
+    },
+    {
+      "id": "me01-096",
+      "name": "Tinkatink",
+      "number": "096",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-096.webp"
+    },
+    {
+      "id": "me01-097",
+      "name": "Tinkatuff",
+      "number": "097",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-097.webp"
+    },
+    {
+      "id": "me01-098",
+      "name": "Tinkaton",
+      "number": "098",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-098.webp"
+    },
+    {
+      "id": "me01-099",
+      "name": "Gholdengo",
+      "number": "099",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-099.webp"
+    },
+    {
+      "id": "me01-100",
+      "name": "Mega Latias ex",
+      "number": "100",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-100.webp"
+    },
+    {
+      "id": "me01-101",
+      "name": "Latios",
+      "number": "101",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-101.webp"
+    },
+    {
+      "id": "me01-102",
+      "name": "Spearow",
+      "number": "102",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-102.webp"
+    },
+    {
+      "id": "me01-103",
+      "name": "Fearow",
+      "number": "103",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-103.webp"
+    },
+    {
+      "id": "me01-104",
+      "name": "Mega Kangaskhan ex",
+      "number": "104",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-104.webp"
+    },
+    {
+      "id": "me01-105",
+      "name": "Delibird",
+      "number": "105",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-105.webp"
+    },
+    {
+      "id": "me01-106",
+      "name": "Miltank",
+      "number": "106",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-106.webp"
+    },
+    {
+      "id": "me01-107",
+      "name": "Buneary",
+      "number": "107",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-107.webp"
+    },
+    {
+      "id": "me01-108",
+      "name": "Lopunny",
+      "number": "108",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-108.webp"
+    },
+    {
+      "id": "me01-109",
+      "name": "Yungoos",
+      "number": "109",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-109.webp"
+    },
+    {
+      "id": "me01-110",
+      "name": "Gumshoos",
+      "number": "110",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-110.webp"
+    },
+    {
+      "id": "me01-111",
+      "name": "Stufful",
+      "number": "111",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-111.webp"
+    },
+    {
+      "id": "me01-112",
+      "name": "Bewear",
+      "number": "112",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-112.webp"
+    },
+    {
+      "id": "me01-113",
+      "name": "Acerola's Mischief",
+      "number": "113",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-113.webp"
+    },
+    {
+      "id": "me01-114",
+      "name": "Boss's Orders",
+      "number": "114",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-114.webp"
+    },
+    {
+      "id": "me01-115",
+      "name": "Energy Switch",
+      "number": "115",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-115.webp"
+    },
+    {
+      "id": "me01-116",
+      "name": "Fighting Gong",
+      "number": "116",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-116.webp"
+    },
+    {
+      "id": "me01-117",
+      "name": "Forest of Vitality",
+      "number": "117",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-117.webp"
+    },
+    {
+      "id": "me01-118",
+      "name": "Iron Defender",
+      "number": "118",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-118.webp"
+    },
+    {
+      "id": "me01-119",
+      "name": "Lillie's Determination",
+      "number": "119",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-119.webp"
+    },
+    {
+      "id": "me01-120",
+      "name": "Lt. Surge's Bargain",
+      "number": "120",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-120.webp"
+    },
+    {
+      "id": "me01-121",
+      "name": "Mega Signal",
+      "number": "121",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-121.webp"
+    },
+    {
+      "id": "me01-122",
+      "name": "Mystery Garden",
+      "number": "122",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-122.webp"
+    },
+    {
+      "id": "me01-123",
+      "name": "Pokémon Center Lady",
+      "number": "123",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-123.webp"
+    },
+    {
+      "id": "me01-124",
+      "name": "Premium Power Pro",
+      "number": "124",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-124.webp"
+    },
+    {
+      "id": "me01-125",
+      "name": "Rare Candy",
+      "number": "125",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-125.webp"
+    },
+    {
+      "id": "me01-126",
+      "name": "Repel",
+      "number": "126",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-126.webp"
+    },
+    {
+      "id": "me01-127",
+      "name": "Risky Ruins",
+      "number": "127",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-127.webp"
+    },
+    {
+      "id": "me01-128",
+      "name": "Strange Timepiece",
+      "number": "128",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-128.webp"
+    },
+    {
+      "id": "me01-129",
+      "name": "Surfing Beach",
+      "number": "129",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-129.webp"
+    },
+    {
+      "id": "me01-130",
+      "name": "Switch",
+      "number": "130",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-130.webp"
+    },
+    {
+      "id": "me01-131",
+      "name": "Ultra Ball",
+      "number": "131",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-131.webp"
+    },
+    {
+      "id": "me01-132",
+      "name": "Wally's Compassion",
+      "number": "132",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-132.webp"
+    },
+    {
+      "id": "me01-133",
+      "name": "Bulbasaur",
+      "number": "133",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-133.webp"
+    },
+    {
+      "id": "me01-134",
+      "name": "Ivysaur",
+      "number": "134",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-134.webp"
+    },
+    {
+      "id": "me01-135",
+      "name": "Exeggutor",
+      "number": "135",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-135.webp"
+    },
+    {
+      "id": "me01-136",
+      "name": "Shuckle",
+      "number": "136",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-136.webp"
+    },
+    {
+      "id": "me01-137",
+      "name": "Ninjask",
+      "number": "137",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-137.webp"
+    },
+    {
+      "id": "me01-138",
+      "name": "Vulpix",
+      "number": "138",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-138.webp"
+    },
+    {
+      "id": "me01-139",
+      "name": "Litleo",
+      "number": "139",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-139.webp"
+    },
+    {
+      "id": "me01-140",
+      "name": "Snover",
+      "number": "140",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-140.webp"
+    },
+    {
+      "id": "me01-141",
+      "name": "Clawitzer",
+      "number": "141",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-141.webp"
+    },
+    {
+      "id": "me01-142",
+      "name": "Inteleon",
+      "number": "142",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-142.webp"
+    },
+    {
+      "id": "me01-143",
+      "name": "Helioptile",
+      "number": "143",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-143.webp"
+    },
+    {
+      "id": "me01-144",
+      "name": "Shedinja",
+      "number": "144",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-144.webp"
+    },
+    {
+      "id": "me01-145",
+      "name": "Houndstone",
+      "number": "145",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-145.webp"
+    },
+    {
+      "id": "me01-146",
+      "name": "Marshadow",
+      "number": "146",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-146.webp"
+    },
+    {
+      "id": "me01-147",
+      "name": "Garganacl",
+      "number": "147",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-147.webp"
+    },
+    {
+      "id": "me01-148",
+      "name": "Spiritomb",
+      "number": "148",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-148.webp"
+    },
+    {
+      "id": "me01-149",
+      "name": "Shroodle",
+      "number": "149",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-149.webp"
+    },
+    {
+      "id": "me01-150",
+      "name": "Steelix",
+      "number": "150",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-150.webp"
+    },
+    {
+      "id": "me01-151",
+      "name": "Spearow",
+      "number": "151",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-151.webp"
+    },
+    {
+      "id": "me01-152",
+      "name": "Delibird",
+      "number": "152",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-152.webp"
+    },
+    {
+      "id": "me01-153",
+      "name": "Gumshoos",
+      "number": "153",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-153.webp"
+    },
+    {
+      "id": "me01-154",
+      "name": "Stufful",
+      "number": "154",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-154.webp"
+    },
+    {
+      "id": "me01-155",
+      "name": "Mega Venusaur ex",
+      "number": "155",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-155.webp"
+    },
+    {
+      "id": "me01-156",
+      "name": "Mega Camerupt ex",
+      "number": "156",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-156.webp"
+    },
+    {
+      "id": "me01-157",
+      "name": "Mega Abomasnow ex",
+      "number": "157",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-157.webp"
+    },
+    {
+      "id": "me01-158",
+      "name": "Mega Manectric ex",
+      "number": "158",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-158.webp"
+    },
+    {
+      "id": "me01-159",
+      "name": "Mega Gardevoir ex",
+      "number": "159",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-159.webp"
+    },
+    {
+      "id": "me01-160",
+      "name": "Mega Lucario ex",
+      "number": "160",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-160.webp"
+    },
+    {
+      "id": "me01-161",
+      "name": "Mega Absol ex",
+      "number": "161",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-161.webp"
+    },
+    {
+      "id": "me01-162",
+      "name": "Mega Mawile ex",
+      "number": "162",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-162.webp"
+    },
+    {
+      "id": "me01-163",
+      "name": "Mega Latias ex",
+      "number": "163",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-163.webp"
+    },
+    {
+      "id": "me01-164",
+      "name": "Mega Kangaskhan ex",
+      "number": "164",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-164.webp"
+    },
+    {
+      "id": "me01-165",
+      "name": "Acerola's Mischief",
+      "number": "165",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-165.webp"
+    },
+    {
+      "id": "me01-166",
+      "name": "Air Balloon",
+      "number": "166",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-166.webp"
+    },
+    {
+      "id": "me01-167",
+      "name": "Buddy-Buddy Poffin",
+      "number": "167",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-167.webp"
+    },
+    {
+      "id": "me01-168",
+      "name": "Fighting Gong",
+      "number": "168",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-168.webp"
+    },
+    {
+      "id": "me01-169",
+      "name": "Lillie's Determination",
+      "number": "169",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-169.webp"
+    },
+    {
+      "id": "me01-170",
+      "name": "Lt. Surge's Bargain",
+      "number": "170",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-170.webp"
+    },
+    {
+      "id": "me01-171",
+      "name": "Mega Signal",
+      "number": "171",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-171.webp"
+    },
+    {
+      "id": "me01-172",
+      "name": "Mystery Garden",
+      "number": "172",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-172.webp"
+    },
+    {
+      "id": "me01-173",
+      "name": "Night Stretcher",
+      "number": "173",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-173.webp"
+    },
+    {
+      "id": "me01-174",
+      "name": "Premium Power Pro",
+      "number": "174",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-174.webp"
+    },
+    {
+      "id": "me01-175",
+      "name": "Rare Candy",
+      "number": "175",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-175.webp"
+    },
+    {
+      "id": "me01-176",
+      "name": "Wally's Compassion",
+      "number": "176",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-176.webp"
+    },
+    {
+      "id": "me01-177",
+      "name": "Mega Venusaur ex",
+      "number": "177",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-177.webp"
+    },
+    {
+      "id": "me01-178",
+      "name": "Mega Gardevoir ex",
+      "number": "178",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-178.webp"
+    },
+    {
+      "id": "me01-179",
+      "name": "Mega Lucario ex",
+      "number": "179",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-179.webp"
+    },
+    {
+      "id": "me01-180",
+      "name": "Mega Absol ex",
+      "number": "180",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-180.webp"
+    },
+    {
+      "id": "me01-181",
+      "name": "Mega Latias ex",
+      "number": "181",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-181.webp"
+    },
+    {
+      "id": "me01-182",
+      "name": "Mega Kangaskhan ex",
+      "number": "182",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-182.webp"
+    },
+    {
+      "id": "me01-183",
+      "name": "Acerola's Mischief",
+      "number": "183",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-183.webp"
+    },
+    {
+      "id": "me01-184",
+      "name": "Lillie's Determination",
+      "number": "184",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-184.webp"
+    },
+    {
+      "id": "me01-185",
+      "name": "Lt. Surge's Bargain",
+      "number": "185",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-185.webp"
+    },
+    {
+      "id": "me01-186",
+      "name": "Wally's Compassion",
+      "number": "186",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-186.webp"
+    },
+    {
+      "id": "me01-187",
+      "name": "Mega Gardevoir ex",
+      "number": "187",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-187.webp"
+    },
+    {
+      "id": "me01-188",
+      "name": "Mega Lucario ex",
+      "number": "188",
+      "set": "Mega Evolution",
+      "lang": "en",
+      "image": "cards/me01-188.webp"
+    }
+  ]
+}

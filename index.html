@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>宝可梦卡牌识别 Demo</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>卡牌识别</h1>
+    <span class="tag">Demo</span>
+  </header>
+
+  <main>
+    <section class="stage">
+      <video id="video" playsinline muted></video>
+      <div id="guide" class="guide" data-state="idle" hidden></div>
+      <p id="status" class="status" data-tone="idle">正在启动…</p>
+    </section>
+
+    <section id="result" class="result" data-verdict="skip" hidden>
+      <img id="resultImg" alt="">
+      <div class="result-text">
+        <p id="resultVerdict" class="verdict"></p>
+        <p id="resultName" class="name"></p>
+        <p id="resultMeta" class="meta"></p>
+        <button id="collectBtn" class="collect" type="button" hidden>收下这张</button>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="startBtn" class="primary" type="button">开始识别</button>
+      <button id="switchBtn" type="button">切换摄像头</button>
+      <label class="upload">
+        拍照 / 选图识别
+        <input id="uploadInput" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+    </section>
+
+    <section class="deck">
+      <div class="deck-head">
+        <h2 id="deckName">目标卡组</h2>
+        <span id="deckCount" class="deck-count"></span>
+      </div>
+      <div class="bar"><div id="deckBar"></div></div>
+      <ul id="deckList" class="deck-list"></ul>
+      <div class="deck-actions">
+        <button id="undoBtn" type="button" disabled>撤销上一次收下</button>
+        <button id="resetBtn" type="button">重置进度</button>
+      </div>
+      <ul class="legend">
+        <li data-verdict="need">绿色：需要，请保留</li>
+        <li data-verdict="complete">蓝色：已集齐</li>
+        <li data-verdict="skip">灰色：不在卡组里</li>
+        <li data-verdict="unknown">黄色：认不出，请摆正重试</li>
+      </ul>
+    </section>
+
+    <details class="debug-wrap">
+      <summary>调试信息</summary>
+      <p id="debug" class="debug">前三名候选和耗时会显示在这里</p>
+    </details>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

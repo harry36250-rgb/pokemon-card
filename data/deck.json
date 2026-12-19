@@ -1,0 +1,13 @@
+{
+  "name": "示例对战卡组",
+  "note": "演示用预设卡组：need = 需要几张，have = 已有几张。",
+  "cards": [
+    { "id": "me01-077", "need": 2, "have": 0 },
+    { "id": "me01-170", "need": 2, "have": 1 },
+    { "id": "me01-119", "need": 2, "have": 0 },
+    { "id": "me01-086", "need": 1, "have": 0 },
+    { "id": "me01-094", "need": 1, "have": 0 },
+    { "id": "me01-001", "need": 2, "have": 2 },
+    { "id": "me01-104", "need": 1, "have": 1 }
+  ]
+}
