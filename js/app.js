@@ -227,7 +227,7 @@ async function recognizePhoto(file) {
   const { vec, ms } = await embedder.embed(toSquareImageData(bmp));
   const top = matcher.topK(vec, 3);
   showDebug(top, ms);
-  const ok = top[0].score >= CONFIG.MIN_SCORE && (top.length < 2 || top[0].score - top[1].score >= CONFIG.MIN_MARGIN);
+  const ok = !top[0].card.reject && top[0].score >= CONFIG.MIN_SCORE && (top.length < 2 || top[0].score - top[1].score >= CONFIG.MIN_MARGIN);
   showResult(ok ? top[0] : 'unknown');
   if (ok && deck.check(top[0].card.id).status === 'need') beep();
   setStatus(ok ? '识别完成' : '认不出这张照片，请拍得近一些、正一些', ok ? 'ready' : 'busy');

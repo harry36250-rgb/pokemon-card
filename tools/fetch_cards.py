@@ -88,6 +88,11 @@ def main():
               "可改用英文同系列（如 --lang en --set me01），或用自己拍的卡图。")
         sys.exit(1)
 
+    # 拒识样本：卡背照片。识别结果最像它时，页面按“认不出”处理，避免把卡背认成某张卡
+    if (ROOT / "cards" / "card-back.jpg").exists():
+        cards.append({"id": "card-back", "name": "卡背", "number": "", "set": "拒识用", "lang": "",
+                      "image": "cards/card-back.jpg", "reject": True})
+
     data_dir = ROOT / "data"
     data_dir.mkdir(exist_ok=True)
     (data_dir / "cards.json").write_text(

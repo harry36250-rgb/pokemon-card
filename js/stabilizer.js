@@ -24,6 +24,7 @@ export class Stabilizer {
   /** 单帧是否可信：第一名分数够高，并明显领先第二名 */
   _vote(top) {
     if (!top.length || top[0].score < this.minScore) return -1;
+    if (top[0].card && top[0].card.reject) return -1; // 最像“卡背”等拒识样本：不算认出
     if (top.length > 1 && top[0].score - top[1].score < this.minMargin) return -1;
     return top[0].index;
   }

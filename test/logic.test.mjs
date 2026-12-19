@@ -26,6 +26,12 @@ test('翻卡中途的模糊帧和别的卡不会被确认', () => {
   assert.ok(seq.every((t) => !st.push(t).changed));
 });
 
+test('最像卡背（拒识样本）时不确认', () => {
+  const st = new Stabilizer(opts);
+  const back = [{ index: 7, score: 0.9, card: { id: 'card-back', reject: true } }, { index: 1, score: 0.3, card: card(1) }];
+  for (let i = 0; i < 5; i++) assert.equal(st.push(back).changed, false);
+});
+
 test('第一名与第二名太接近时不确认', () => {
   const st = new Stabilizer(opts);
   for (let i = 0; i < 5; i++) assert.equal(st.push(hit(1, 0.8, 0.79)).changed, false);

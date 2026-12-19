@@ -1504,6 +1504,15 @@
       "set": "Mega Evolution",
       "lang": "en",
       "image": "cards/me01-188.webp"
+    },
+    {
+      "id": "card-back",
+      "name": "卡背",
+      "number": "",
+      "set": "拒识用",
+      "lang": "",
+      "image": "cards/card-back.jpg",
+      "reject": true
     }
   ]
 }
