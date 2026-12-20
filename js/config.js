@@ -42,8 +42,8 @@ export const CONFIG = {
 
   // 已显示结果后，连续 RELEASE 帧认不出这张卡就清空结果，等下一张
   RELEASE_FRAMES: 3,
-  // 框里有东西但这么多帧都没确认出结果，就提示“认不出”（5 fps 下约 2 秒）
-  UNKNOWN_FRAMES: 10,
+  // 框里有卡但这么久都没确认出结果，就提示“认不出”（按时间算，手机帧率低也一样快）
+  UNKNOWN_MS: 2500,
 
   DATA: {
     cards: 'data/cards.json',

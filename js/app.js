@@ -55,7 +55,8 @@ let current = null; // 当前显示的识别结果 {card, score}
 let scanning = false;
 let busy = false;
 let timer = null;
-let seeingFrames = 0;
+let presentSince = 0; // 框里开始有卡的时间（毫秒），0 表示没有
+let emptyFrames = 0; // 连续几帧框里没东西
 let audioCtx = null;
 
 function setStatus(text, tone = 'idle') {
@@ -215,22 +216,33 @@ async function scanOnce() {
     const t0 = performance.now();
     const { top, source } = await recognizeInputs(await frameInputs());
     showDebug(top, performance.now() - t0, source);
+    const wasLocked = stabilizer.state === State.LOCKED;
     const { state, result, changed } = stabilizer.push(top);
+    if (wasLocked && state !== State.LOCKED) showResult(null); // 卡移开或换卡了
     if (changed) {
-      seeingFrames = 0;
       showResult(result);
       if (deck.check(result.card.id).status === 'need') beep();
     }
-    if (state === State.SEEING) {
-      seeingFrames++;
-      if (seeingFrames === CONFIG.UNKNOWN_FRAMES) showResult('unknown');
-    } else if (state === State.IDLE) {
-      seeingFrames = 0;
+    // 框里有没有卡：找到了卡的边框，或有过可信的候选。不能只看稳定器状态——
+    // 卡库里没有的卡几乎每帧都不可信，状态会在“识别中”和“空闲”之间来回跳，计时会被一直清零。
+    const present = source === 'detected' || state !== State.IDLE;
+    const now = performance.now();
+    if (state === State.LOCKED) {
+      presentSince = 0;
+      emptyFrames = 0;
+    } else if (present) {
+      emptyFrames = 0;
+      if (!presentSince) presentSince = now;
+      if (now - presentSince >= CONFIG.UNKNOWN_MS && current === null && ui.result.hidden) showResult('unknown');
+    } else if (++emptyFrames >= CONFIG.RELEASE_FRAMES) {
+      // 连续几帧框里都没东西：清空“认不出”或已移开的结果，等下一张
+      presentSince = 0;
       showResult(null);
     }
     ui.guide.dataset.state = state;
     if (state === State.LOCKED) setStatus('已识别。换下一张卡即可', 'ready');
-    else if (state === State.SEEING) setStatus('识别中，请保持卡牌静止…', 'busy');
+    else if (ui.result.dataset.verdict === 'unknown' && !ui.result.hidden) setStatus('认不出这张卡，可能不在卡牌库里', 'busy');
+    else if (present) setStatus('识别中，请保持卡牌静止…', 'busy');
     else setStatus('请把卡牌放进框内', 'idle');
   } catch (err) {
     setStatus(err.message, 'error');
@@ -243,7 +255,9 @@ async function startScan() {
   try {
     if (!camera.running) await camera.start();
     stabilizer.reset();
-    seeingFrames = 0;
+    showResult(null);
+    presentSince = 0;
+    emptyFrames = 0;
     scanning = true;
     timer = setInterval(scanOnce, 1000 / CONFIG.SCAN_FPS);
     ui.startBtn.textContent = '停止识别';
