@@ -6,8 +6,9 @@
   <title>宝可梦卡牌识别 Demo（云端增强版）</title>
   <!-- 云端兜底服务地址：部署 server/ 后填在这里，留空则和本地版一样 -->
   <meta name="cloud-url" content="https://pokemon-card-cloud.ruagoodsir.workers.dev/recognize">
-  <link rel="stylesheet" href="css/style.css?v=6">
-  <link rel="stylesheet" href="css/cloud-theme.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/cloud-theme.css?v=7">
+  <link rel="stylesheet" href="css/tabs.css?v=7">
 </head>
 <body class="cartoon">
   <!-- 背景装饰：精灵球花纹、属性色彩带、草丛（自己画的），两边漂浮着几张最知名的高价宝可梦卡（卡图来自 TCGdex） -->
@@ -37,7 +38,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="tab-scan" class="tab-panel">
     <section class="stage">
       <video id="video" playsinline muted></video>
       <div id="guide" class="guide" data-state="idle" hidden></div>
@@ -101,6 +102,89 @@
     </details>
   </main>
 
+  <!-- 衍生功能预告页：都还没做，只放预览图和“敬请期待” -->
+  <main id="tab-rank" class="tab-panel teaser" hidden>
+    <section class="teaser-hero">
+      <div class="teaser-icon">🏆</div>
+      <h2>排行榜</h2>
+      <p>和好友、同城卡友比一比，看谁的收藏最多、最快集齐整套卡组。</p>
+      <span class="soon-stamp">敬请期待</span>
+    </section>
+    <section class="teaser-preview" aria-hidden="true">
+      <div class="preview-tabs"><b>本周</b><span>本月</span><span>总榜</span></div>
+      <ol class="rank-list">
+        <li><span class="medal gold">1</span><span class="avatar a1"></span><span class="who">小智同学</span><span class="score">128 张</span></li>
+        <li><span class="medal silver">2</span><span class="avatar a2"></span><span class="who">皮卡丘铁粉</span><span class="score">97 张</span></li>
+        <li><span class="medal bronze">3</span><span class="avatar a3"></span><span class="who">喷火龙收藏家</span><span class="score">85 张</span></li>
+        <li><span class="medal">4</span><span class="avatar a4"></span><span class="who">训练家小霞</span><span class="score">61 张</span></li>
+        <li class="me"><span class="medal">23</span><span class="avatar a5"></span><span class="who">我</span><span class="score">4 张</span></li>
+      </ol>
+    </section>
+    <ul class="teaser-points">
+      <li>🔥 收集榜、集齐速度榜、稀有卡榜</li>
+      <li>👥 加好友，看看他们最近收了什么卡</li>
+      <li>🎁 每周榜单前几名有专属称号</li>
+    </ul>
+  </main>
+
+  <main id="tab-trade" class="tab-panel teaser" hidden>
+    <section class="teaser-hero">
+      <div class="teaser-icon">🔁</div>
+      <h2>卡片交易</h2>
+      <p>多出来的卡挂出去，缺的卡找人换。扫一扫就能上架，不用手动填卡名。</p>
+      <span class="soon-stamp">敬请期待</span>
+    </section>
+    <section class="teaser-preview" aria-hidden="true">
+      <div class="trade-card">
+        <img src="cards/showcase/neo1-9.webp" alt="">
+        <div><b>洛奇亚 · Neo 初代</b><span>想换：烈空坐 VMAX</span><em>距离 2.3 公里</em></div>
+      </div>
+      <div class="trade-card">
+        <img src="cards/showcase/swsh7-215.webp" alt="">
+        <div><b>月亮伊布 VMAX</b><span>想换：金星喷火龙</span><em>距离 5.1 公里</em></div>
+      </div>
+      <div class="trade-card">
+        <img src="cards/showcase/neo4-107.webp" alt="">
+        <div><b>闪光喷火龙</b><span>想换：任意初版闪卡</span><em>同城</em></div>
+      </div>
+    </section>
+    <ul class="teaser-points">
+      <li>📷 识别完一键上架，自动带上卡名、编号和卡图</li>
+      <li>🤝 按“我缺的 / 我多的”自动配对卡友</li>
+      <li>🛡️ 交易评价和担保，换卡更放心</li>
+    </ul>
+  </main>
+
+  <main id="tab-badge" class="tab-panel teaser" hidden>
+    <section class="teaser-hero">
+      <div class="teaser-icon">🏅</div>
+      <h2>图鉴成就</h2>
+      <p>每识别、收下一张卡都会点亮图鉴，完成挑战拿徽章。</p>
+      <span class="soon-stamp">敬请期待</span>
+    </section>
+    <section class="teaser-preview badges" aria-hidden="true">
+      <div class="badge-item on"><i>📷</i><b>初次识别</b></div>
+      <div class="badge-item on"><i>🃏</i><b>收下第一张</b></div>
+      <div class="badge-item"><i>📚</i><b>集齐一套</b></div>
+      <div class="badge-item"><i>✨</i><b>闪卡猎人</b></div>
+      <div class="badge-item"><i>📅</i><b>连续 7 天</b></div>
+      <div class="badge-item"><i>👑</i><b>图鉴大师</b></div>
+    </section>
+    <ul class="teaser-points">
+      <li>📖 按系列查看图鉴完成度</li>
+      <li>🎯 每日小任务：今天扫 5 张卡</li>
+      <li>🏆 徽章可以展示在排行榜上</li>
+    </ul>
+  </main>
+
+  <nav class="tabbar" aria-label="功能">
+    <button class="tab on" data-tab="tab-scan" type="button"><i>📷</i><span>识别</span></button>
+    <button class="tab" data-tab="tab-rank" type="button"><i>🏆</i><span>排行榜</span><em>敬请期待</em></button>
+    <button class="tab" data-tab="tab-trade" type="button"><i>🔁</i><span>卡片交易</span><em>敬请期待</em></button>
+    <button class="tab" data-tab="tab-badge" type="button"><i>🏅</i><span>图鉴成就</span><em>敬请期待</em></button>
+  </nav>
+
   <script type="module" src="js/app.js?v=6"></script>
+  <script type="module" src="js/tabs.js?v=7"></script>
 </body>
 </html>
