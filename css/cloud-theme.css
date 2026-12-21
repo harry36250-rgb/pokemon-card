@@ -284,3 +284,27 @@ body.cartoon { background: #fff6e0; }
 }
 @keyframes wobble { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-14deg); } 86% { transform: rotate(12deg); } 93% { transform: rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .logo-ball { animation: none; } }
+
+/* 背景里漂浮的宝可梦卡（用卡牌库里已有的卡图），宽屏放在两侧，手机上只露出边角 */
+.float-card {
+  position: absolute; width: 150px; aspect-ratio: 63 / 88; object-fit: cover;
+  border-radius: 9px; border: 3px solid #fff; box-shadow: 0 6px 0 rgba(43,45,66,.25), 0 0 0 2px rgba(43,45,66,.5);
+  opacity: 0.9;
+  animation: floaty 6s ease-in-out infinite;
+}
+.f1 { left: 4%;  top: 18%; --r: -12deg; }
+.f2 { left: 15%; top: 52%; --r: 8deg;  animation-delay: -1s; }
+.f3 { left: 3%;  top: 70%; --r: -6deg; animation-delay: -2s; }
+.f4 { left: 18%; top: 14%; --r: 10deg; animation-delay: -3s; width: 120px; }
+.f5 { right: 4%;  top: 20%; --r: 12deg; animation-delay: -1.5s; }
+.f6 { right: 16%; top: 48%; --r: -9deg; animation-delay: -2.5s; }
+.f7 { right: 3%;  top: 68%; --r: 7deg;  animation-delay: -3.5s; }
+.f8 { right: 18%; top: 12%; --r: -10deg; animation-delay: -4s; width: 120px; }
+@keyframes floaty { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(var(--r)) translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .float-card { animation: none; transform: rotate(var(--r)); } }
+/* 窄屏：中间是内容，只在两边露出半张卡，并调淡 */
+@media (max-width: 900px) {
+  .float-card { width: 110px; opacity: 0.45; }
+  .f1, .f3 { left: -60px; } .f2, .f4 { display: none; }
+  .f5, .f7 { right: -60px; } .f6, .f8 { display: none; }
+}
