@@ -66,15 +66,15 @@ export async function recognize(body, env, fetchImpl = fetch) {
 
   const t0 = Date.now();
   const anthropic = /anthropic\.com/.test(env.API_BASE);
-  // MODEL 可以写多个（逗号分隔），前一个报“模型不存在”就自动换下一个
+  // MODEL 可以写多个（逗号分隔），前一个报“模型不存在/没开通”就自动换下一个
   const models = String(env.MODEL).split(',').map((m) => m.trim()).filter(Boolean);
   let res, model;
   for (model of models) {
     const e = { ...env, MODEL: model };
     res = anthropic ? await callAnthropic(image, e, fetchImpl) : await callOpenAI(image, e, fetchImpl);
-    if (res.ok || !(res.status === 404 || res.status === 400) || model === models[models.length - 1]) break;
+    if (res.ok || ![400, 403, 404].includes(res.status) || model === models[models.length - 1]) break;
     const peek = await res.clone().text();
-    if (!/model_not_found|not.?exist|does not exist|not found/i.test(peek)) break;
+    if (!/model_not_found|not.?exist|not found|Unpurchased/i.test(peek)) break;
   }
   if (!res.ok) {
     const detail = (await res.text()).slice(0, 300);
