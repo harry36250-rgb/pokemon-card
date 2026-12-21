@@ -52,3 +52,17 @@ test('转发服务：带密钥按 OpenAI 兼容格式请求，校验输入，处
   assert.equal(good.headers.get('Access-Control-Allow-Origin'), 'https://ok.example');
   assert.equal((await handle(req('https://other.example'), env, fakeFetch)).status, 403);
 });
+
+test('转发服务：Claude 走原生 Messages 接口', async () => {
+  let sent;
+  const fakeFetch = async (url, init) => {
+    sent = { url, headers: init.headers, body: JSON.parse(init.body) };
+    return new Response(JSON.stringify({ content: [{ type: 'text', text: '{"is_card":true,"name_en":"N\'s Plan"}' }] }));
+  };
+  const r = await recognize({ image: 'data:image/jpeg;base64,AAAA' }, { API_BASE: 'https://api.anthropic.com/v1', API_KEY: 'k', MODEL: 'claude-haiku-5-5' }, fakeFetch);
+  assert.equal(r.status, 200);
+  assert.equal(r.json.name_en, "N's Plan");
+  assert.equal(sent.url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(sent.headers['x-api-key'], 'k');
+  assert.deepEqual(sent.body.messages[0].content[0].source, { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' });
+});

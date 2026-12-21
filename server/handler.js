@@ -1,7 +1,7 @@
 // 云端识别转发：网页把拉正后的卡面图发过来，这里加上 API 密钥转给视觉大模型，
 // 让模型读出卡名、编号、系列，整理成 JSON 返回。密钥只存在服务端环境变量里，不进网页。
 //
-// 模型接口用 OpenAI 兼容格式（/chat/completions），所以同一份代码可以接：
+// API_BASE 是 anthropic.com 时用 Claude 原生接口，其他用 OpenAI 兼容格式（/chat/completions）：
 //   通义千问 VL：API_BASE=https://dashscope.aliyuncs.com/compatible-mode/v1  MODEL=qwen3-vl-flash（以控制台列出的模型名为准）
 //   Claude：     API_BASE=https://api.anthropic.com/v1                          MODEL=claude-haiku-5-5
 // 其他兼容 OpenAI 格式、支持看图的模型也可以。
@@ -64,12 +64,59 @@ export async function recognize(body, env, fetchImpl = fetch) {
   if (!env.API_KEY || !env.API_BASE || !env.MODEL) return { status: 500, json: { error: '服务端没有配置 API_BASE / API_KEY / MODEL' } };
 
   const t0 = Date.now();
-  const res = await fetchImpl(env.API_BASE.replace(/\/$/, '') + '/chat/completions', {
+  const anthropic = /anthropic\.com/.test(env.API_BASE);
+  const res = anthropic ? await callAnthropic(image, env, fetchImpl) : await callOpenAI(image, env, fetchImpl);
+  if (!res.ok) {
+    const detail = (await res.text()).slice(0, 300);
+    return { status: 502, json: { error: `模型接口返回 ${res.status}`, detail } };
+  }
+  const data = await res.json();
+  let content;
+  if (anthropic) {
+    content = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+  } else {
+    const msg = data.choices && data.choices[0] && data.choices[0].message;
+    const c = msg && msg.content;
+    content = Array.isArray(c) ? c.map((p) => p.text || '').join('') : c;
+  }
+  try {
+    return { status: 200, json: { ...parseModelJson(content), ms: Date.now() - t0, usage: data.usage || null } };
+  } catch (err) {
+    const stop = data.stop_reason || (data.choices && data.choices[0] && data.choices[0].finish_reason) || null;
+    return { status: 502, json: { error: err.message, stop, raw: String(content || '').slice(0, 300) } };
+  }
+}
+
+// Claude 用原生 Messages 接口（比 OpenAI 兼容层稳定）
+function callAnthropic(image, env, fetchImpl) {
+  const [, mediaType, data] = image.match(/^data:(image\/[a-z]+);base64,(.*)$/);
+  return fetchImpl(env.API_BASE.replace(/\/$/, '') + '/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': env.API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({
+      model: env.MODEL,
+      max_tokens: 1024,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: mediaType, data } },
+            { type: 'text', text: PROMPT },
+          ],
+        },
+      ],
+    }),
+  });
+}
+
+// 通义千问等 OpenAI 兼容接口
+function callOpenAI(image, env, fetchImpl) {
+  return fetchImpl(env.API_BASE.replace(/\/$/, '') + '/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.API_KEY}` },
     body: JSON.stringify({
       model: env.MODEL,
-      max_tokens: 300,
+      max_tokens: 1024,
       messages: [
         {
           role: 'user',
@@ -81,18 +128,6 @@ export async function recognize(body, env, fetchImpl = fetch) {
       ],
     }),
   });
-  if (!res.ok) {
-    const detail = (await res.text()).slice(0, 300);
-    return { status: 502, json: { error: `模型接口返回 ${res.status}`, detail } };
-  }
-  const data = await res.json();
-  const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-  const content = Array.isArray(text) ? text.map((p) => p.text || '').join('') : text;
-  try {
-    return { status: 200, json: { ...parseModelJson(content), ms: Date.now() - t0, usage: data.usage || null } };
-  } catch (err) {
-    return { status: 502, json: { error: err.message, raw: String(content).slice(0, 300) } };
-  }
 }
 
 /** 通用的 Request → Response 处理（Cloudflare Workers、Deno、Node 18+ 都能用） */
