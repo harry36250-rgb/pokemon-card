@@ -2,7 +2,8 @@
 // 让模型读出卡名、编号、系列，整理成 JSON 返回。密钥只存在服务端环境变量里，不进网页。
 //
 // API_BASE 是 anthropic.com 时用 Claude 原生接口，其他用 OpenAI 兼容格式（/chat/completions）：
-//   通义千问 VL：API_BASE=https://dashscope.aliyuncs.com/compatible-mode/v1  MODEL=qwen3-vl-flash（以控制台列出的模型名为准）
+//   通义千问 VL（国际版/新加坡）：API_BASE=https://dashscope-intl.aliyuncs.com/compatible-mode/v1  MODEL=qwen3-vl-flash
+//   通义千问 VL（国内版百炼）：  API_BASE=https://dashscope.aliyuncs.com/compatible-mode/v1       MODEL=qwen3-vl-flash
 //   Claude：     API_BASE=https://api.anthropic.com/v1                          MODEL=claude-haiku-5-5
 // 其他兼容 OpenAI 格式、支持看图的模型也可以。
 

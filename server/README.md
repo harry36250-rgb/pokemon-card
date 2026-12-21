@@ -11,8 +11,11 @@
 
 | 用途 | API_BASE | MODEL |
 | --- | --- | --- |
-| 国内客户（推荐） | `https://dashscope.aliyuncs.com/compatible-mode/v1` | 阿里云百炼控制台里的通义千问 VL 模型名，如 `qwen3-vl-flash` |
-| 海外 / 内部测试 | `https://api.anthropic.com/v1` | `claude-haiku-5-5` |
+| 通义千问·国际版 Model Studio（当前默认） | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `qwen3-vl-flash`（更准可换 `qwen3-vl-plus`） |
+| 通义千问·国内版百炼 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen3-vl-flash` |
+| Claude | `https://api.anthropic.com/v1` | `claude-haiku-5-5` |
+
+API 密钥分区域，国际版的密钥只能配国际版地址，国内版同理。
 
 每次识别约发一张 400×560 的图，加上回复，约 2,000 token，成本约每千次 1–2 元人民币。
 
