@@ -95,7 +95,7 @@ function callAnthropic(image, env, fetchImpl) {
     headers: { 'Content-Type': 'application/json', 'x-api-key': env.API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({
       model: env.MODEL,
-      max_tokens: 1024,
+      max_tokens: 2048,
       messages: [
         {
           role: 'user',
@@ -116,7 +116,7 @@ function callOpenAI(image, env, fetchImpl) {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.API_KEY}` },
     body: JSON.stringify({
       model: env.MODEL,
-      max_tokens: 1024,
+      max_tokens: 2048,
       messages: [
         {
           role: 'user',
