@@ -7,18 +7,37 @@
   <!-- 云端兜底服务地址：部署 server/ 后填在这里，留空则和本地版一样 -->
   <meta name="cloud-url" content="https://pokemon-card-cloud.ruagoodsir.workers.dev/recognize">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cloud-theme.css">
 </head>
-<body>
+<body class="cartoon">
+  <!-- 背景装饰：云朵、星星、草地（原创图形） -->
+  <div class="scenery" aria-hidden="true">
+    <span class="puff c1"></span><span class="puff c2"></span><span class="puff c3"></span>
+    <span class="star s1">★</span><span class="star s2">✦</span><span class="star s3">★</span><span class="star s4">✦</span>
+    <svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="none">
+      <path d="M0 70 Q60 20 130 60 T260 50 T400 40 V120 H0Z" fill="#8fd16a"/>
+      <path d="M0 95 Q90 55 190 90 T400 75 V120 H0Z" fill="#6cbf4a"/>
+    </svg>
+  </div>
+
   <header class="topbar">
-    <h1>卡牌识别</h1>
-    <span class="tag cloud">云端增强版</span>
-    <a class="version-switch" href="index.html">← 切到本地版</a>
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><path d="M18 2 6 18h8l-2 12 12-17h-8z" fill="#ffd93b" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/></svg>
+    </span>
+    <div class="title-wrap">
+      <h1>卡牌识别小助手</h1>
+      <span class="tag cloud">☁️ 云端增强版</span>
+    </div>
+    <a class="version-switch" href="index.html">← 本地版</a>
   </header>
 
   <main>
     <section class="stage">
       <video id="video" playsinline muted></video>
       <div id="guide" class="guide" data-state="idle" hidden></div>
+      <div class="stage-hint" aria-hidden="true">
+        <span class="badge-energy grass"></span><span class="badge-energy fire"></span><span class="badge-energy water"></span><span class="badge-energy bolt"></span>
+      </div>
       <p id="status" class="status" data-tone="idle">正在启动…</p>
     </section>
 
@@ -28,37 +47,47 @@
         <p id="resultVerdict" class="verdict"></p>
         <p id="resultName" class="name"></p>
         <p id="resultMeta" class="meta"></p>
-        <button id="collectBtn" class="collect" type="button" hidden>收下这张</button>
+        <p id="resultCheck" class="check" hidden></p>
+        <button id="collectBtn" class="collect" type="button" hidden>＋ 收下这张</button>
       </div>
     </section>
 
     <section class="controls">
       <button id="startBtn" class="primary" type="button">开始识别</button>
-      <button id="switchBtn" type="button">切换摄像头</button>
+      <button id="switchBtn" type="button">🔄 切换摄像头</button>
       <label class="upload">
-        拍照 / 选图识别
+        📷 拍照 / 选图
         <input id="uploadInput" type="file" accept="image/*" capture="environment" hidden>
       </label>
     </section>
 
     <section class="deck">
       <div class="deck-head">
-        <h2 id="deckName">目标卡组</h2>
+        <h2>🎯 我要收集的卡</h2>
         <span id="deckCount" class="deck-count"></span>
       </div>
+      <p class="deck-help">
+        这是一份<b>示例收集清单</b>（<span id="deckName">目标卡组</span>）：列出想凑齐的卡和每种要几张。
+        扫到清单里还缺的卡会亮<b class="c-need">绿色</b>，点「收下这张」就记上一张；凑齐后变<b class="c-complete">蓝色</b>。
+      </p>
       <div class="bar"><div id="deckBar"></div></div>
       <ul id="deckList" class="deck-list"></ul>
       <div class="deck-actions">
-        <button id="undoBtn" type="button" disabled>撤销上一次收下</button>
-        <button id="resetBtn" type="button">重置进度</button>
+        <button id="undoBtn" type="button" disabled>↩ 撤销上一次</button>
+        <button id="resetBtn" type="button">⟳ 重置进度</button>
       </div>
+    </section>
+
+    <section class="how">
+      <h2>🌈 结果颜色怎么看</h2>
       <ul class="legend">
-        <li data-verdict="need">绿色：需要，请保留</li>
-        <li data-verdict="complete">蓝色：已集齐</li>
-        <li data-verdict="skip">灰色：不在卡组里</li>
-        <li data-verdict="unknown">黄色：认不出，请摆正重试</li>
-        <li data-verdict="outside">紫色：云端认出了，但不在卡牌库里（会显示卡名和系列）</li>
+        <li data-verdict="need"><b>绿色 · 需要</b>清单里还缺，留下它</li>
+        <li data-verdict="complete"><b>蓝色 · 已集齐</b>这种卡已经够了</li>
+        <li data-verdict="skip"><b>灰色 · 不需要</b>不在收集清单里</li>
+        <li data-verdict="outside"><b>紫色 · 库外卡</b>云端认出了卡名，但不在卡牌库里</li>
+        <li data-verdict="unknown"><b>黄色 · 认不出</b>摆正、避开反光再试</li>
       </ul>
+      <p class="how-note">☁️ 本地先马上给出结果，云端同时帮忙核对；如果本地认错，2–3 秒内会自动改正。</p>
     </section>
 
     <details class="debug-wrap">

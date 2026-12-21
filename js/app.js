@@ -30,12 +30,13 @@ const ui = {
   undoBtn: $('undoBtn'),
   resetBtn: $('resetBtn'),
   debug: $('debug'),
+  resultCheck: $('resultCheck'), // 只有云端增强版有：显示云端复核状态
 };
 
 const VERDICT_TEXT = {
   need: (c) => `需要！请保留（已有 ${c.have} / ${c.need}）`,
   complete: (c) => `已集齐（${c.have} / ${c.need}），不用再留`,
-  skip: () => '不在目标卡组里',
+  skip: () => (document.body.classList.contains('cartoon') ? '不在收集清单里，不用留' : '不在目标卡组里'),
   unknown: () => '认不出，请把卡牌摆正、避开反光再试',
   outside: () => '不在卡牌库里',
 };
@@ -64,6 +65,7 @@ let presentSince = 0; // 框里开始有卡的时间（毫秒），0 表示没�
 let emptyFrames = 0; // 连续几帧框里没东西
 let episode = 0; // 第几次有卡进框（每次只问一次云端）
 let cloudAsking = false;
+let lockSeq = 0; // 第几次锁定结果（云端复核回来时用来判断是不是还在看同一张）
 let lastRun = null; // 本次进框以来最近一帧的识别结果（含拉正后的卡面图），给云端用
 let audioCtx = null;
 
@@ -119,8 +121,16 @@ function beep() {
 }
 
 /** hit: {card, score, cloud?} 或 {outside: 云端信息} 或 'unknown' 或 null（清空） */
-function showResult(hit) {
+function setCheck(text, tone = '') {
+  if (!ui.resultCheck) return;
+  ui.resultCheck.textContent = text;
+  ui.resultCheck.dataset.tone = tone;
+  ui.resultCheck.hidden = !text;
+}
+
+function showResult(hit, check = '', checkTone = '') {
   current = hit && hit !== 'unknown' && !hit.outside ? hit : null;
+  setCheck(hit ? check : '', checkTone);
   if (!hit) {
     ui.result.hidden = true;
     return;
@@ -225,7 +235,7 @@ async function recognizeInputs(inputs) {
   for (const input of inputs) {
     const { vec } = await embedder.embed(toSquareImageData(input.image));
     const top = matcher.topK(vec, 3);
-    runs.push({ top, source: input.source, image: input.image });
+    runs.push({ top, source: input.source, image: input.image, vec });
     if (isConfident(top, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN)) break;
   }
   return pickBest(runs, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN);
@@ -245,6 +255,7 @@ async function scanOnce() {
     if (changed) {
       showResult(result);
       if (deck.check(result.card.id).status === 'need') beep();
+      if (CLOUD) recheck(++lockSeq, run, result);
     }
     // 框里有没有卡：找到了卡的边框，或有过可信的候选。不能只看稳定器状态——
     // 卡库里没有的卡几乎每帧都不可信，状态会在“识别中”和“空闲”之间来回跳，计时会被一直清零。
@@ -301,6 +312,39 @@ async function askCloudFor(ep, run) {
   }
 }
 
+/**
+ * 云端复核：本地已经给出结果后，同时让云端看一眼。
+ * 一致就标“云端已确认”；不一致就改成云端的结果；云端看不清就保留本地结果。
+ */
+async function recheck(seq, run, local, photo = false) {
+  setCheck('☁️ 云端核对中…', 'busy');
+  const t0 = performance.now();
+  let info;
+  try {
+    info = await askCloud(CLOUD, run.image);
+  } catch (err) {
+    if (seq === lockSeq) setCheck('云端没连上，以本地结果为准', 'warn');
+    return;
+  }
+  if (seq !== lockSeq || (!photo && stabilizer.state !== State.LOCKED)) return; // 已经换卡了
+  ui.debug.textContent = `云端复核：${info.name_en || info.name || '?'} · ${info.number || '?'} · ${info.set_code || '?'}（${Math.round(performance.now() - t0)} ms）`;
+  if (!info.is_card || !(info.name_en || info.name)) return setCheck('云端没看清，以本地结果为准', 'warn');
+  // 同名卡有好几张（普通版、闪卡、金卡）且云端没读到编号时，按本地对全库的打分挑最像的那张
+  const ranking = run.vec ? matcher.topK(run.vec, matcher.cards.length) : run.top;
+  const card = matchCloud(info, matcher.cards, ranking);
+  if (card && card.id === local.card.id) return setCheck('✓ 云端已确认', 'ok');
+  if (card) {
+    showResult({ card, score: 0, cloud: info }, `已由云端更正（本地认成了 ${local.card.name} No.${local.card.number}）`, 'fixed');
+    if (deck.check(card.id).status === 'need') beep();
+    return;
+  }
+  if ((info.confidence ?? 0) >= 0.7) {
+    showResult({ outside: info }, `已由云端更正（本地认成了 ${local.card.name}）`, 'fixed');
+  } else {
+    setCheck('云端结果不确定，以本地结果为准', 'warn');
+  }
+}
+
 function showCloudResult(info, localTop, ms) {
   ui.debug.textContent = `云端：${info.name || '?'} / ${info.name_en || '?'} · ${info.number || '?'} · ${info.set_code || info.set_name || '?'} · ${info.language || '?'}（${Math.round(ms)} ms）`;
   if (!info.is_card) return showResult('unknown');
@@ -353,7 +397,7 @@ async function recognizePhoto(file) {
   const runs = [];
   for (const input of inputs) {
     const { vec } = await embedder.embed(toSquareImageData(input.image));
-    runs.push({ top: matcher.topK(vec, 3), source: input.source, image: input.image });
+    runs.push({ top: matcher.topK(vec, 3), source: input.source, image: input.image, vec });
   }
   const best = pickBest(runs, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN);
   const top = best.top;
@@ -375,6 +419,7 @@ async function recognizePhoto(file) {
   }
   showResult(ok ? top[0] : 'unknown');
   if (ok && deck.check(top[0].card.id).status === 'need') beep();
+  if (ok && CLOUD) recheck(++lockSeq, best, top[0], true);
   setStatus(ok ? '识别完成' : '认不出这张照片，请拍得近一些、正一些', ok ? 'ready' : 'busy');
 }
 
