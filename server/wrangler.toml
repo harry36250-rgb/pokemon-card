@@ -3,11 +3,15 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-# 现在用：通义千问（阿里云 Model Studio 国际版，新加坡，业务空间专属域名）
-API_BASE = "https://ws-qvzctdjomlq1xqf1.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
-# 按顺序试，前一个在你的账号里不存在就自动用下一个
-MODEL = "qwen3.7-flash,qwen3-vl-plus,qwen-vl-max,qwen-vl-plus"
-# 国内版百炼账号改成：API_BASE = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-# 想换回 Claude：API_BASE = "https://api.anthropic.com/v1"，MODEL = "claude-haiku-5-5"，并重新设置 API_KEY
+# 现在用：Claude Haiku
+API_BASE = "https://api.anthropic.com/v1"
+MODEL = "claude-haiku-5-5"
+
+# 以后换回通义千问（阿里云 Model Studio 新加坡，需开通付费）：
+# API_BASE = "https://ws-qvzctdjomlq1xqf1.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+# MODEL = "qwen3.7-flash,qwen3-vl-plus"
+# 国内版百炼：API_BASE = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+# 换模型后都要重新设置对应的 API_KEY
+
 ALLOWED_ORIGINS = "https://harry36250-rgb.github.io,https://ruagoodsir2026.github.io,http://localhost:8000"
 # API_KEY 不要写在这里，用命令设置：npx wrangler secret put API_KEY

@@ -11,9 +11,9 @@
 
 | 用途 | API_BASE | MODEL |
 | --- | --- | --- |
-| 通义千问·国际版 Model Studio（当前默认，用控制台「按量付费 Base URL」里的业务空间专属域名） | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `qwen3-vl-flash`（更准可换 `qwen3-vl-plus`） |
+| 通义千问·国际版 Model Studio（用控制台「按量付费 Base URL」里的业务空间专属域名） | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `qwen3-vl-flash`（更准可换 `qwen3-vl-plus`） |
 | 通义千问·国内版百炼 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen3-vl-flash` |
-| Claude | `https://api.anthropic.com/v1` | `claude-haiku-5-5` |
+| Claude（当前默认） | `https://api.anthropic.com/v1` | `claude-haiku-5-5` |
 
 `MODEL` 可以写多个，用逗号隔开，前一个在账号里不存在会自动换下一个。
 
