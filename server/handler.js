@@ -127,6 +127,8 @@ function callOpenAI(image, env, fetchImpl) {
     body: JSON.stringify({
       model: env.MODEL,
       max_tokens: 2048,
+      // 千问 3 系列默认可能开“思考”，读卡名用不着，关掉更快更省
+      ...(/^qwen3/i.test(env.MODEL) ? { enable_thinking: false } : {}),
       messages: [
         {
           role: 'user',

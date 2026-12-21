@@ -80,6 +80,10 @@ test('转发服务：模型不存在时按 MODEL 列表自动换下一个', asyn
   assert.equal(out.status, 200);
   assert.equal(out.json.model, 'b');
   assert.deepEqual(tried, ['a', 'b']);
+  // 千问 3 系列关掉思考
+  let sent;
+  await recognize({ image: 'data:image/jpeg;base64,AAAA' }, { ...env, MODEL: 'qwen3.7-flash' }, async (u, i) => ((sent = JSON.parse(i.body)), new Response('{}', { status: 500 })));
+  assert.equal(sent.enable_thinking, false);
   // 其他错误（如 401）不换模型，直接报错
   const out2 = await recognize({ image: 'data:image/jpeg;base64,AAAA' }, env, async () => new Response('bad key', { status: 401 }));
   assert.equal(out2.status, 502);
