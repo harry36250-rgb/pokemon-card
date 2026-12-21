@@ -69,16 +69,18 @@ export async function recognize(body, env, fetchImpl = fetch) {
   // MODEL 可以写多个（逗号分隔），前一个报“模型不存在/没开通”就自动换下一个
   const models = String(env.MODEL).split(',').map((m) => m.trim()).filter(Boolean);
   let res, model;
+  const attempts = [];
   for (model of models) {
     const e = { ...env, MODEL: model };
     res = anthropic ? await callAnthropic(image, e, fetchImpl) : await callOpenAI(image, e, fetchImpl);
     if (res.ok || ![400, 403, 404].includes(res.status) || model === models[models.length - 1]) break;
     const peek = await res.clone().text();
+    attempts.push(`${model}: ${res.status} ${peek.slice(0, 120)}`);
     if (!/model_not_found|not.?exist|not found|Unpurchased/i.test(peek)) break;
   }
   if (!res.ok) {
     const detail = (await res.text()).slice(0, 300);
-    return { status: 502, json: { error: `模型接口返回 ${res.status}`, detail } };
+    return { status: 502, json: { error: `模型接口返回 ${res.status}`, model, detail, attempts } };
   }
   const data = await res.json();
   let content;
@@ -147,6 +149,16 @@ export async function handle(request, env, fetchImpl = fetch) {
   const origin = request.headers.get('Origin') || '';
   const cors = corsHeaders(origin, env.ALLOWED_ORIGINS);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  // GET /models：列出账号能用的模型名（只有模型名，不含密钥），方便排查
+  if (request.method === 'GET' && new URL(request.url).pathname.endsWith('/models') && env.API_BASE && !/anthropic\.com/.test(env.API_BASE)) {
+    const r = await fetchImpl(env.API_BASE.replace(/\/$/, '') + '/models', { headers: { Authorization: `Bearer ${env.API_KEY}` } });
+    const j = await r.json().catch(() => ({}));
+    const ids = (j.data || []).map((m) => m.id).sort();
+    return new Response(JSON.stringify({ status: r.status, using: env.MODEL, models: ids, error: ids.length ? undefined : j }), {
+      status: 200,
+      headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8' },
+    });
+  }
   if (request.method !== 'POST') return new Response('POST /recognize', { status: 405, headers: cors });
   if (cors['Access-Control-Allow-Origin'] === 'null') {
     return new Response(JSON.stringify({ error: '来源网站不在 ALLOWED_ORIGINS 里' }), { status: 403, headers: cors });
