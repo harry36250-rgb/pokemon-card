@@ -265,3 +265,22 @@ body.cartoon { background: #fff6e0; }
   font-weight: 800; box-shadow: 0 2px 0 var(--ink);
   white-space: nowrap;
 }
+
+/* 顶栏 logo：精灵球，轻轻摇晃 */
+.logo-ball {
+  width: 50px; height: 50px; flex: none; position: relative;
+  border-radius: 50%; border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #ff5a5f 0 45%, var(--ink) 45% 55%, #fff 55%);
+  box-shadow: inset -5px -5px 0 rgba(0,0,0,0.12), 0 3px 0 var(--ink);
+  animation: wobble 3s ease-in-out infinite;
+}
+.logo-ball::before { /* 高光 */
+  content: ""; position: absolute; left: 9px; top: 6px; width: 12px; height: 7px;
+  border-radius: 50%; background: rgba(255,255,255,0.7); transform: rotate(-25deg);
+}
+.logo-ball::after { /* 中间按钮 */
+  content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -9px 0 0 -9px;
+  border-radius: 50%; background: #fff; border: 3px solid var(--ink);
+}
+@keyframes wobble { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-14deg); } 86% { transform: rotate(12deg); } 93% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .logo-ball { animation: none; } }
