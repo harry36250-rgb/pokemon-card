@@ -1,0 +1,54 @@
+// 云端兜底：卡牌对回卡库、转发服务的请求和解析
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { matchCloud } from '../js/cloud.js';
+import { recognize, parseModelJson, handle } from '../server/handler.js';
+
+const cards = [
+  { id: 'me01-077', name: 'Mega Lucario ex', number: '077' },
+  { id: 'me01-160', name: 'Mega Lucario ex', number: '160' },
+  { id: 'me01-119', name: "Lillie's Determination", number: '119' },
+  { id: 'card-back', name: '卡背', number: '', reject: true },
+];
+
+test('云端结果对回卡库：卡名 + 编号，日文卡按英文名，同名多张时参考本地排名', () => {
+  assert.equal(matchCloud({ is_card: true, name_en: 'Mega Lucario ex', number: '160/132' }, cards).id, 'me01-160');
+  assert.equal(matchCloud({ is_card: true, name: 'メガルカリオex', name_en: 'MEGA LUCARIO EX', number: '210/063' }, cards).id, 'me01-077');
+  const localTop = [{ card: cards[2] }, { card: cards[1] }];
+  assert.equal(matchCloud({ is_card: true, name_en: 'Mega Lucario ex', number: null }, cards, localTop).id, 'me01-160');
+  assert.equal(matchCloud({ is_card: true, name_en: 'Lillie’s Determination', number: '119/132' }, cards).id, 'me01-119');
+  assert.equal(matchCloud({ is_card: true, name_en: "N's Plan", number: '170/086' }, cards), null);
+  assert.equal(matchCloud({ is_card: false, name_en: 'Mega Lucario ex' }, cards), null);
+});
+
+test('模型回复解析：包在 ```json 里、字段缺失、字符串 null', () => {
+  const r = parseModelJson('好的：\n```json\n{"is_card":true,"name":"N\'s Plan","number":"null","confidence":"0.8"}\n```');
+  assert.equal(r.name, "N's Plan");
+  assert.equal(r.number, null);
+  assert.equal(r.confidence, 0.8);
+  assert.throws(() => parseModelJson('看不清'));
+});
+
+test('转发服务：带密钥按 OpenAI 兼容格式请求，校验输入，处理跨域', async () => {
+  const env = { API_BASE: 'https://x.example/v1/', API_KEY: 'k', MODEL: 'm', ALLOWED_ORIGINS: 'https://ok.example' };
+  let sent;
+  const fakeFetch = async (url, init) => {
+    sent = { url, init: { ...init, body: JSON.parse(init.body) } };
+    return new Response(JSON.stringify({ choices: [{ message: { content: '{"is_card":true,"name_en":"Mega Lucario ex"}' } }] }));
+  };
+  const img = 'data:image/jpeg;base64,AAAA';
+  const ok = await recognize({ image: img }, env, fakeFetch);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.json.name_en, 'Mega Lucario ex');
+  assert.equal(sent.url, 'https://x.example/v1/chat/completions');
+  assert.equal(sent.init.headers.Authorization, 'Bearer k');
+  assert.equal(sent.init.body.messages[0].content[0].image_url.url, img);
+  assert.equal((await recognize({ image: 'http://evil/x.png' }, env, fakeFetch)).status, 400);
+  assert.equal((await recognize({ image: img }, { ...env, API_KEY: '' }, fakeFetch)).status, 500);
+
+  const req = (origin) => new Request('https://w/recognize', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ image: img }) });
+  const good = await handle(req('https://ok.example'), env, fakeFetch);
+  assert.equal(good.status, 200);
+  assert.equal(good.headers.get('Access-Control-Allow-Origin'), 'https://ok.example');
+  assert.equal((await handle(req('https://other.example'), env, fakeFetch)).status, 403);
+});

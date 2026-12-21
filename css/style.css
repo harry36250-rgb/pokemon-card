@@ -197,3 +197,12 @@ main {
 
 .debug-wrap { color: var(--muted); font-size: 13px; }
 .debug { word-break: break-all; }
+
+/* 云端增强版：云端认出、但不在卡牌库里的卡 */
+.result[data-verdict="outside"] { border-left-color: #b48cff; background: rgba(180, 140, 255, 0.12); }
+.result[data-verdict="outside"] .verdict { color: #b48cff; }
+.legend li[data-verdict="outside"]::before { background: #b48cff; }
+
+/* 本地版 / 云端增强版 切换 */
+.version-switch { margin-left: auto; font-size: 13px; color: #4aa3ff; text-decoration: none; border: 1px solid #2f3a4a; border-radius: 14px; padding: 3px 10px; }
+.tag.cloud { background: rgba(180, 140, 255, 0.18); color: #b48cff; }

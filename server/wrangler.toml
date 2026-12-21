@@ -1,0 +1,10 @@
+name = "pokemon-card-cloud"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 换成通义千问时改成 https://dashscope.aliyuncs.com/compatible-mode/v1 和对应模型名
+API_BASE = "https://api.anthropic.com/v1"
+MODEL = "claude-haiku-5-5"
+ALLOWED_ORIGINS = "https://harry36250-rgb.github.io,https://ruagoodsir2026.github.io,http://localhost:8000"
+# API_KEY 不要写在这里，用命令设置：npx wrangler secret put API_KEY

@@ -34,7 +34,8 @@ export const CONFIG = {
   // 自动找卡：在画面里找 63:88 的四边形，拉正后再识别。
   // 找卡时把画面缩到这个长边再处理（越小越快）；拉正后的卡图尺寸
   DETECT_SIDE: 480,
-  WARP_SIZE: [252, 352],
+  // 拉正后的卡图尺寸；云端要读卡名和编号，所以比模型输入（224）大
+  WARP_SIZE: [400, 560],
   // 送给找卡 Worker 的画面最大长边（拉正用这张图，太小会糊）
   FRAME_SIDE: 1024,
   // 照片模式最多试几个找到的四边形
@@ -44,6 +45,9 @@ export const CONFIG = {
   RELEASE_FRAMES: 3,
   // 框里有卡但这么久都没确认出结果，就提示“认不出”（按时间算，手机帧率低也一样快）
   UNKNOWN_MS: 2500,
+
+  // 云端兜底（只在页面带 <meta name="cloud-url"> 时启用，见 cloud.html）
+  CLOUD_TIMEOUT_MS: 12000,
 
   DATA: {
     cards: 'data/cards.json',

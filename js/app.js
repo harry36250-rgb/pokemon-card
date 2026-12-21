@@ -7,6 +7,7 @@ import { Detector } from './detector.js';
 import { Stabilizer, State } from './stabilizer.js';
 import { Deck } from './deck.js';
 import { toSquareImageData, grabFrame, rectToQuad, centerCardRects } from './preprocess.js';
+import { cloudUrl, askCloud, matchCloud } from './cloud.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = {
@@ -36,7 +37,11 @@ const VERDICT_TEXT = {
   complete: (c) => `已集齐（${c.have} / ${c.need}），不用再留`,
   skip: () => '不在目标卡组里',
   unknown: () => '认不出，请把卡牌摆正、避开反光再试',
+  outside: () => '不在卡牌库里',
 };
+
+// 云端增强版：页面带 <meta name="cloud-url"> 时，本地认不出就请云端视觉模型读卡
+const CLOUD = cloudUrl();
 
 const camera = new Camera(ui.video);
 const embedder = new Embedder();
@@ -57,6 +62,9 @@ let busy = false;
 let timer = null;
 let presentSince = 0; // 框里开始有卡的时间（毫秒），0 表示没有
 let emptyFrames = 0; // 连续几帧框里没东西
+let episode = 0; // 第几次有卡进框（每次只问一次云端）
+let cloudAsking = false;
+let lastRun = null; // 本次进框以来最近一帧的识别结果（含拉正后的卡面图），给云端用
 let audioCtx = null;
 
 function setStatus(text, tone = 'idle') {
@@ -87,7 +95,8 @@ async function loadAll() {
     if (progress != null) setStatus(`正在加载识别模型… ${Math.round(progress)}%`);
   };
   await embedder.init();
-  setStatus(`准备就绪：卡牌库 ${matcher.cards.length} 张。点「开始识别」`, 'ready');
+  const cloudNote = document.querySelector('meta[name="cloud-url"]') && !CLOUD ? '（云端服务还没配置，目前和本地版一样）' : '';
+  setStatus(`准备就绪：卡牌库 ${matcher.cards.length} 张。点「开始识别」${cloudNote}`, 'ready');
   ui.startBtn.disabled = false;
   // 找卡模块在后台加载；加载完之前只看识别框里的画面
   detector.init().catch((err) => console.warn('找卡模块加载失败，只用识别框识别：', err));
@@ -109,9 +118,9 @@ function beep() {
   }
 }
 
-/** hit: {card, score} 或 'unknown' 或 null（清空） */
+/** hit: {card, score, cloud?} 或 {outside: 云端信息} 或 'unknown' 或 null（清空） */
 function showResult(hit) {
-  current = hit && hit !== 'unknown' ? hit : null;
+  current = hit && hit !== 'unknown' && !hit.outside ? hit : null;
   if (!hit) {
     ui.result.hidden = true;
     return;
@@ -126,6 +135,17 @@ function showResult(hit) {
     ui.collectBtn.hidden = true;
     return;
   }
+  if (hit.outside) {
+    const info = hit.outside;
+    ui.result.dataset.verdict = 'outside';
+    ui.resultImg.hidden = true;
+    ui.resultVerdict.textContent = VERDICT_TEXT.outside();
+    ui.resultName.textContent = info.name_en && info.name && info.name_en !== info.name ? `${info.name}（${info.name_en}）` : info.name_en || info.name || '未知卡牌';
+    const set = info.set_name || info.set_code;
+    ui.resultMeta.textContent = `${set ? '系列 ' + set : '系列未知'}${info.number ? ' · No.' + info.number : ''} · 云端识别`;
+    ui.collectBtn.hidden = true;
+    return;
+  }
   const { card, score } = hit;
   const c = deck.check(card.id);
   ui.result.dataset.verdict = c.status;
@@ -133,7 +153,9 @@ function showResult(hit) {
   ui.resultImg.src = card.image;
   ui.resultImg.alt = card.name;
   ui.resultName.textContent = card.name;
-  ui.resultMeta.textContent = `${card.set} · No.${card.number} · 匹配度 ${score.toFixed(2)}`;
+  ui.resultMeta.textContent = hit.cloud
+    ? `${card.set} · No.${card.number} · 云端识别${hit.cloud.number && hit.cloud.number !== card.number ? `（卡面编号 ${hit.cloud.number}）` : ''}`
+    : `${card.set} · No.${card.number} · 匹配度 ${score.toFixed(2)}`;
   ui.resultVerdict.textContent = VERDICT_TEXT[c.status](c);
   ui.collectBtn.hidden = c.status !== 'need';
 }
@@ -203,7 +225,7 @@ async function recognizeInputs(inputs) {
   for (const input of inputs) {
     const { vec } = await embedder.embed(toSquareImageData(input.image));
     const top = matcher.topK(vec, 3);
-    runs.push({ top, source: input.source });
+    runs.push({ top, source: input.source, image: input.image });
     if (isConfident(top, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN)) break;
   }
   return pickBest(runs, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN);
@@ -214,7 +236,8 @@ async function scanOnce() {
   busy = true; // 模型还在算上一帧时直接跳过这一帧，延迟不会越积越多
   try {
     const t0 = performance.now();
-    const { top, source } = await recognizeInputs(await frameInputs());
+    const run = await recognizeInputs(await frameInputs());
+    const { top, source } = run;
     showDebug(top, performance.now() - t0, source);
     const wasLocked = stabilizer.state === State.LOCKED;
     const { state, result, changed } = stabilizer.push(top);
@@ -232,15 +255,26 @@ async function scanOnce() {
       emptyFrames = 0;
     } else if (present) {
       emptyFrames = 0;
-      if (!presentSince) presentSince = now;
-      if (now - presentSince >= CONFIG.UNKNOWN_MS && current === null && ui.result.hidden) showResult('unknown');
+      if (!presentSince) {
+        presentSince = now;
+        episode++;
+      }
+      if (source === 'detected' || !lastRun) lastRun = run; // 优先留找到卡边框的那一帧
+      if (now - presentSince >= CONFIG.UNKNOWN_MS && current === null && ui.result.hidden && !cloudAsking) {
+        if (CLOUD) askCloudFor(episode, lastRun);
+        else showResult('unknown');
+      }
     } else if (++emptyFrames >= CONFIG.RELEASE_FRAMES) {
       // 连续几帧框里都没东西：清空“认不出”或已移开的结果，等下一张
       presentSince = 0;
+      lastRun = null;
       showResult(null);
     }
     ui.guide.dataset.state = state;
     if (state === State.LOCKED) setStatus('已识别。换下一张卡即可', 'ready');
+    else if (cloudAsking) setStatus('本地没认出，正在请云端识别…', 'busy');
+    else if (!ui.result.hidden && ui.result.dataset.verdict === 'outside') setStatus('云端认出来了，但这张卡不在卡牌库里', 'busy');
+    else if (!ui.result.hidden && current && current.cloud) setStatus('云端识别完成。换下一张卡即可', 'ready');
     else if (ui.result.dataset.verdict === 'unknown' && !ui.result.hidden) setStatus('认不出这张卡，可能不在卡牌库里', 'busy');
     else if (present) setStatus('识别中，请保持卡牌静止…', 'busy');
     else setStatus('请把卡牌放进框内', 'idle');
@@ -251,6 +285,31 @@ async function scanOnce() {
   }
 }
 
+/** 把本地没认出的卡面发给云端；结果回来时卡还在框里（同一次进框）才显示 */
+async function askCloudFor(ep, run) {
+  cloudAsking = true;
+  const t0 = performance.now();
+  try {
+    const info = await askCloud(CLOUD, run.image);
+    if (ep !== episode || !presentSince) return; // 卡已经拿走了
+    showCloudResult(info, run.top, performance.now() - t0);
+  } catch (err) {
+    if (ep === episode && presentSince) showResult('unknown');
+    ui.debug.textContent = '云端识别失败：' + err.message;
+  } finally {
+    cloudAsking = false;
+  }
+}
+
+function showCloudResult(info, localTop, ms) {
+  ui.debug.textContent = `云端：${info.name || '?'} / ${info.name_en || '?'} · ${info.number || '?'} · ${info.set_code || info.set_name || '?'} · ${info.language || '?'}（${Math.round(ms)} ms）`;
+  if (!info.is_card) return showResult('unknown');
+  const card = matchCloud(info, matcher.cards, localTop);
+  if (!card) return showResult({ outside: info });
+  showResult({ card, score: 0, cloud: info });
+  if (deck.check(card.id).status === 'need') beep();
+}
+
 async function startScan() {
   try {
     if (!camera.running) await camera.start();
@@ -258,6 +317,7 @@ async function startScan() {
     showResult(null);
     presentSince = 0;
     emptyFrames = 0;
+    lastRun = null;
     scanning = true;
     timer = setInterval(scanOnce, 1000 / CONFIG.SCAN_FPS);
     ui.startBtn.textContent = '停止识别';
@@ -287,18 +347,32 @@ async function recognizePhoto(file) {
     const { frame } = grabFrame(bmp, CONFIG.FRAME_SIDE);
     const extra = centerCardRects(frame.width, frame.height).map(rectToQuad);
     const { items } = await detector.detect(frame, { maxQuads: CONFIG.PHOTO_MAX_QUADS, extra });
-    for (const it of items) inputs.push({ image: toSquareImageData(it.image), source: it.kind });
+    for (const it of items) inputs.push({ image: it.image, source: it.kind });
   }
-  inputs.push({ image: toSquareImageData(bmp), source: 'whole' });
+  inputs.push({ image: grabFrame(bmp, CONFIG.FRAME_SIDE).frame, source: 'whole' });
   const runs = [];
   for (const input of inputs) {
-    const { vec } = await embedder.embed(input.image);
-    runs.push({ top: matcher.topK(vec, 3), source: input.source });
+    const { vec } = await embedder.embed(toSquareImageData(input.image));
+    runs.push({ top: matcher.topK(vec, 3), source: input.source, image: input.image });
   }
   const best = pickBest(runs, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN);
   const top = best.top;
   showDebug(top, performance.now() - t0, best.source);
   const ok = isConfident(top, CONFIG.MIN_SCORE, CONFIG.MIN_MARGIN);
+  if (!ok && CLOUD) {
+    // 本地没把握：优先发找到卡边框的那张，没有就发整张图
+    const forCloud = runs.find((r) => r.source === 'detected') || runs[runs.length - 1];
+    setStatus('本地没认出，正在请云端识别…', 'busy');
+    try {
+      const info = await askCloud(CLOUD, forCloud.image);
+      showCloudResult(info, top, performance.now() - t0);
+      setStatus('云端识别完成', 'ready');
+    } catch (err) {
+      showResult('unknown');
+      setStatus('云端识别失败：' + err.message, 'error');
+    }
+    return;
+  }
   showResult(ok ? top[0] : 'unknown');
   if (ok && deck.check(top[0].card.id).status === 'need') beep();
   setStatus(ok ? '识别完成' : '认不出这张照片，请拍得近一些、正一些', ok ? 'ready' : 'busy');
