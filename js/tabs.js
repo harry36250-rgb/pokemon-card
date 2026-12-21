@@ -12,7 +12,7 @@ function show(id, push = true) {
   }
   if (id !== 'tab-scan') {
     const start = document.getElementById('startBtn');
-    if (start && start.textContent.includes('停止')) start.click();
+    if (start && start.dataset.scanning === '1') start.click();
   }
   if (push) history.replaceState(null, '', id === 'tab-scan' ? location.pathname + location.search : '#' + id.slice(4));
   window.scrollTo({ top: 0 });

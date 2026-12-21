@@ -43,6 +43,9 @@ const VERDICT_TEXT = {
 
 // 云端增强版：页面带 <meta name="cloud-url"> 时，本地认不出就请云端视觉模型读卡
 const CLOUD = cloudUrl();
+// 基础版（index.html）：点一下识别一张，出结果就停；增强版（cloud.html）连续识别 + 云端复核
+const BASIC = document.body.classList.contains('basic');
+const START_TEXT = BASIC ? '识别一张' : '开始识别';
 
 const camera = new Camera(ui.video);
 const embedder = new Embedder();
@@ -98,7 +101,7 @@ async function loadAll() {
   };
   await embedder.init();
   const cloudNote = document.querySelector('meta[name="cloud-url"]') && !CLOUD ? '（云端服务还没配置，目前和本地版一样）' : '';
-  setStatus(`准备就绪：卡牌库 ${matcher.cards.length} 张。点「开始识别」${cloudNote}`, 'ready');
+  setStatus(`准备就绪：卡牌库 ${matcher.cards.length} 张。点「${START_TEXT}」${cloudNote}`, 'ready');
   ui.startBtn.disabled = false;
   // 找卡模块在后台加载；加载完之前只看识别框里的画面
   detector.init().catch((err) => console.warn('找卡模块加载失败，只用识别框识别：', err));
@@ -256,6 +259,7 @@ async function scanOnce() {
       showResult(result);
       if (deck.check(result.card.id).status === 'need') beep();
       if (CLOUD) recheck(++lockSeq, run, result);
+      if (BASIC) pauseScan('已识别。换一张卡后再点「识别下一张」');
     }
     // 框里有没有卡：找到了卡的边框，或有过可信的候选。不能只看稳定器状态——
     // 卡库里没有的卡几乎每帧都不可信，状态会在“识别中”和“空闲”之间来回跳，计时会被一直清零。
@@ -273,7 +277,10 @@ async function scanOnce() {
       if (source === 'detected' || !lastRun) lastRun = run; // 优先留找到卡边框的那一帧
       if (now - presentSince >= CONFIG.UNKNOWN_MS && current === null && ui.result.hidden && !cloudAsking) {
         if (CLOUD) askCloudFor(episode, lastRun);
-        else showResult('unknown');
+        else {
+          showResult('unknown');
+          if (BASIC) pauseScan('认不出这张卡。摆正、避开反光后再点一次');
+        }
       }
     } else if (++emptyFrames >= CONFIG.RELEASE_FRAMES) {
       // 连续几帧框里都没东西：清空“认不出”或已移开的结果，等下一张
@@ -281,6 +288,7 @@ async function scanOnce() {
       lastRun = null;
       showResult(null);
     }
+    if (!scanning) return; // 基础版出结果后已暂停，保留暂停时的提示
     ui.guide.dataset.state = state;
     if (state === State.LOCKED) setStatus('已识别。换下一张卡即可', 'ready');
     else if (cloudAsking) setStatus('本地没认出，正在请云端识别…', 'busy');
@@ -364,18 +372,29 @@ async function startScan() {
     lastRun = null;
     scanning = true;
     timer = setInterval(scanOnce, 1000 / CONFIG.SCAN_FPS);
-    ui.startBtn.textContent = '停止识别';
+    ui.startBtn.textContent = BASIC ? '识别中…（点此取消）' : '停止识别';
+    ui.startBtn.dataset.scanning = '1';
     setStatus('请把卡牌放进框内');
   } catch (err) {
     setStatus(`无法打开摄像头：${err.message}。可以用下面的「拍照 / 选图识别」`, 'error');
   }
 }
 
+/** 基础版：出结果后停止识别，摄像头保持打开，按钮变成“识别下一张” */
+function pauseScan(text) {
+  scanning = false;
+  clearInterval(timer);
+  ui.startBtn.textContent = '识别下一张';
+  ui.startBtn.dataset.scanning = '';
+  setStatus(text, 'ready');
+}
+
 function stopScan() {
   scanning = false;
   clearInterval(timer);
   camera.stop();
-  ui.startBtn.textContent = '开始识别';
+  ui.startBtn.textContent = START_TEXT;
+  ui.startBtn.dataset.scanning = '';
   ui.guide.dataset.state = State.IDLE;
   setStatus('已停止', 'idle');
 }
@@ -470,4 +489,5 @@ ui.resetBtn.addEventListener('click', () => {
 });
 
 ui.startBtn.disabled = true;
+ui.startBtn.textContent = START_TEXT;
 loadAll().catch((err) => setStatus(err.message, 'error'));

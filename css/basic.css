@@ -1,0 +1,12 @@
+/* 基础版（本地版）：比增强版朴素一些，结果只显示卡名和需不需要 */
+.basic .float-card { animation: none; opacity: 0.35; filter: grayscale(0.4); }
+.basic .logo-ball { animation: none; }
+.basic .stage-hint { display: none; }
+.basic .result .meta,
+.basic .result img { display: none !important; }
+.upsell {
+  display: block; margin-top: 10px; padding: 10px 12px;
+  background: #fff7d1; border: 2px solid var(--ink, #2b2d42); border-radius: 12px;
+  color: var(--ink, #2b2d42); font-size: 13px; font-weight: 700; text-decoration: none; line-height: 1.5;
+}
+.upsell b { color: #e3404a; }
