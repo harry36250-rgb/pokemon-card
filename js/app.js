@@ -332,14 +332,14 @@ async function recheck(seq, run, local, photo = false) {
   // 同名卡有好几张（普通版、闪卡、金卡）且云端没读到编号时，按本地对全库的打分挑最像的那张
   const ranking = run.vec ? matcher.topK(run.vec, matcher.cards.length) : run.top;
   const card = matchCloud(info, matcher.cards, ranking);
-  if (card && card.id === local.card.id) return setCheck('✓ 云端已确认', 'ok');
+  if (card && card.id === local.card.id) return setCheck('☁️ 云端已确认', 'ok');
   if (card) {
-    showResult({ card, score: 0, cloud: info }, `已由云端更正（本地认成了 ${local.card.name} No.${local.card.number}）`, 'fixed');
+    showResult({ card, score: 0, cloud: info }, `☁️ 云端已更正（本地原先认成 ${local.card.name}）`, 'fixed');
     if (deck.check(card.id).status === 'need') beep();
     return;
   }
   if ((info.confidence ?? 0) >= 0.7) {
-    showResult({ outside: info }, `已由云端更正（本地认成了 ${local.card.name}）`, 'fixed');
+    showResult({ outside: info }, `☁️ 云端已更正（本地原先认成 ${local.card.name}）`, 'fixed');
   } else {
     setCheck('云端结果不确定，以本地结果为准', 'warn');
   }

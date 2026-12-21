@@ -152,16 +152,11 @@ body.cartoon {
 .cartoon .name { font-weight: 800; }
 .cartoon .meta { color: var(--muted); }
 .check {
-  display: inline-block; margin-top: 6px !important;
-  font-size: 13px; font-weight: 700;
-  padding: 2px 10px; border-radius: 12px;
-  border: 2px solid var(--ink);
-  background: #fff;
+  margin-top: 4px !important;
+  font-size: 12px;
+  color: var(--muted);
 }
-.check[data-tone="busy"] { background: #fff4c2; animation: pulse 1s ease-in-out infinite; }
-.check[data-tone="ok"] { background: #d9ffe3; color: #0e6b2c; }
-.check[data-tone="fixed"] { background: #ffe3f1; color: #a0125a; }
-.check[data-tone="warn"] { background: #f1f2f6; color: var(--muted); }
+.check[data-tone="busy"] { animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.55; } }
 
 /* ---------- 按钮：粗描边 + 底部阴影，按下去会“陷下去” ---------- */
