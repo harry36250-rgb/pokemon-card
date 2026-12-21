@@ -15,6 +15,8 @@
 | 通义千问·国内版百炼 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen3-vl-flash` |
 | Claude | `https://api.anthropic.com/v1` | `claude-haiku-5-5` |
 
+`MODEL` 可以写多个，用逗号隔开，前一个在账号里不存在会自动换下一个。
+
 API 密钥分区域，国际版的密钥只能配国际版地址，国内版同理。
 
 每次识别约发一张 400×560 的图，加上回复，约 2,000 token，成本约每千次 1–2 元人民币。

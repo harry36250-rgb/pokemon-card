@@ -66,3 +66,21 @@ test('转发服务：Claude 走原生 Messages 接口', async () => {
   assert.equal(sent.headers['x-api-key'], 'k');
   assert.deepEqual(sent.body.messages[0].content[0].source, { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' });
 });
+
+test('转发服务：模型不存在时按 MODEL 列表自动换下一个', async () => {
+  const tried = [];
+  const fakeFetch = async (url, init) => {
+    const model = JSON.parse(init.body).model;
+    tried.push(model);
+    if (model === 'a') return new Response('{"error":{"code":"model_not_found","message":"Model not exist."}}', { status: 404 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: '{"is_card":true,"name_en":"X","confidence":0.9}' } }] }));
+  };
+  const env = { API_BASE: 'https://x.example/v1', API_KEY: 'k', MODEL: 'a, b, c' };
+  const out = await recognize({ image: 'data:image/jpeg;base64,AAAA' }, env, fakeFetch);
+  assert.equal(out.status, 200);
+  assert.equal(out.json.model, 'b');
+  assert.deepEqual(tried, ['a', 'b']);
+  // 其他错误（如 401）不换模型，直接报错
+  const out2 = await recognize({ image: 'data:image/jpeg;base64,AAAA' }, env, async () => new Response('bad key', { status: 401 }));
+  assert.equal(out2.status, 502);
+});

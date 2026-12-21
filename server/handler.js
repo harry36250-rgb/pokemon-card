@@ -66,7 +66,16 @@ export async function recognize(body, env, fetchImpl = fetch) {
 
   const t0 = Date.now();
   const anthropic = /anthropic\.com/.test(env.API_BASE);
-  const res = anthropic ? await callAnthropic(image, env, fetchImpl) : await callOpenAI(image, env, fetchImpl);
+  // MODEL 可以写多个（逗号分隔），前一个报“模型不存在”就自动换下一个
+  const models = String(env.MODEL).split(',').map((m) => m.trim()).filter(Boolean);
+  let res, model;
+  for (model of models) {
+    const e = { ...env, MODEL: model };
+    res = anthropic ? await callAnthropic(image, e, fetchImpl) : await callOpenAI(image, e, fetchImpl);
+    if (res.ok || !(res.status === 404 || res.status === 400) || model === models[models.length - 1]) break;
+    const peek = await res.clone().text();
+    if (!/model_not_found|not.?exist|does not exist|not found/i.test(peek)) break;
+  }
   if (!res.ok) {
     const detail = (await res.text()).slice(0, 300);
     return { status: 502, json: { error: `模型接口返回 ${res.status}`, detail } };
@@ -81,7 +90,7 @@ export async function recognize(body, env, fetchImpl = fetch) {
     content = Array.isArray(c) ? c.map((p) => p.text || '').join('') : c;
   }
   try {
-    return { status: 200, json: { ...parseModelJson(content), ms: Date.now() - t0, usage: data.usage || null } };
+    return { status: 200, json: { ...parseModelJson(content), model, ms: Date.now() - t0, usage: data.usage || null } };
   } catch (err) {
     const stop = data.stop_reason || (data.choices && data.choices[0] && data.choices[0].finish_reason) || null;
     return { status: 502, json: { error: err.message, stop, raw: String(content || '').slice(0, 300) } };
