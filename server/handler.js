@@ -70,7 +70,6 @@ export async function recognize(body, env, fetchImpl = fetch) {
     body: JSON.stringify({
       model: env.MODEL,
       max_tokens: 300,
-      temperature: 0,
       messages: [
         {
           role: 'user',
