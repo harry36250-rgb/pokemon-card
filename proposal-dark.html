@@ -4,335 +4,130 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>改版提案 · 暗金风格（效果图，不能识别）</title>
+<title>改版提案 · 暗金风格</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
-<style>
-  :root { --gold:#d9b46a; --gold2:#f3dca0; --ink:#0a0907; --glass:rgba(24,20,14,.72); --line:rgba(217,180,106,.45); --cream:#efe4c8; --muted:#a8997a; --need:#7fd18b; }
-  * { box-sizing:border-box; }
-  html { background:#000; } body { background:transparent; } html,body { margin:0; color:var(--cream); font-family:"Noto Serif SC","Songti SC",serif; }
-  body { padding-bottom:84px; overflow-x:hidden; }
-  .latin { font-family:Marcellus, "Noto Serif SC", serif; letter-spacing:.18em; }
-
-  /* 背景：卡墙 + 暗角 + 暖光（参考站的“卡牌墙”和吊灯暖光） */
-  .wall { position:fixed; inset:-10% -10%; z-index:-2; display:grid; grid-template-columns:repeat(8,1fr); gap:14px; transform:rotate(-6deg) scale(1.1); opacity:.55; }
-  .wall img { width:100%; border-radius:6px; border:1px solid var(--line); filter:saturate(.7) brightness(.8); }
-  .vignette { position:fixed; inset:0; z-index:-1; background:
-      radial-gradient(ellipse 60% 45% at 50% 30%, rgba(255,190,90,.16), transparent 70%),
-      radial-gradient(ellipse 90% 80% at 50% 45%, rgba(0,0,0,.35) 20%, #000 95%); }
-
-  header { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:16px 20px; background:linear-gradient(#000 40%, transparent); }
-  header .menu { font-size:12px; color:var(--gold2); }
-  .wordmark { text-align:center; line-height:1.1; }
-  .wordmark b { display:block; font-weight:900; font-size:19px; letter-spacing:.12em; color:var(--gold2); text-shadow:0 0 12px rgba(217,180,106,.35); }
-  .wordmark small { font-size:8px; color:var(--gold); }
-  .pill-outline { font-size:12px; color:var(--gold2); border:1px solid var(--line); padding:7px 12px; border-radius:6px; background:rgba(0,0,0,.4); }
-
-  main { max-width:520px; margin:0 auto; padding:0 16px; display:grid; gap:16px; }
-
-  /* 主视觉：金色精灵球硬币（自己画的线稿） */
-  .hero { text-align:center; padding:6px 0 0; }
-  .coin { width:132px; height:132px; margin:0 auto; animation:spin 9s ease-in-out infinite; filter:drop-shadow(0 0 18px rgba(217,180,106,.35)); }
-  @keyframes spin { 0%,100% { transform:perspective(400px) rotateY(-18deg); } 50% { transform:perspective(400px) rotateY(18deg); } }
-  .hero h1 { margin:10px 0 4px; font-size:28px; font-weight:900; letter-spacing:.08em; color:var(--gold2); }
-  .hero p { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
-
-  /* 取景框：暗色玻璃 + 金色角标 */
-  .scope { position:relative; aspect-ratio:3/4; border-radius:14px; background:radial-gradient(ellipse at 50% 40%, #2a2216, #0b0a08 75%); border:1px solid var(--line); overflow:hidden; box-shadow:0 0 0 1px #000, 0 20px 60px rgba(0,0,0,.8), inset 0 0 60px rgba(0,0,0,.8); }
-  .scope img.card { position:absolute; left:50%; top:46%; width:52%; transform:translate(-50%,-50%) rotate(-3deg); border-radius:10px; box-shadow:0 0 40px rgba(255,200,110,.35); }
-  .corner { position:absolute; width:34px; height:34px; border:2px solid var(--gold2); }
-  .c1 { left:16%; top:12%; border-right:0; border-bottom:0; } .c2 { right:16%; top:12%; border-left:0; border-bottom:0; }
-  .c3 { left:16%; bottom:20%; border-right:0; border-top:0; } .c4 { right:16%; bottom:20%; border-left:0; border-top:0; }
-  .scanline { position:absolute; left:16%; right:16%; height:2px; top:12%; background:linear-gradient(90deg,transparent,var(--gold2),transparent); animation:scan 2.6s ease-in-out infinite; opacity:.8; }
-  @keyframes scan { 50% { top:79%; } }
-  .scope .status { position:absolute; left:12px; right:12px; bottom:12px; text-align:center; font-size:13px; padding:9px; border-radius:8px; background:rgba(0,0,0,.6); border:1px solid var(--line); color:var(--gold2); }
-
-  /* 结果：像参考站的玻璃数据卡 */
-  .result { display:flex; gap:14px; align-items:center; padding:14px; border-radius:12px; background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(8px); }
-  .result img { width:64px; border-radius:6px; border:1px solid var(--line); }
-  .tag { display:inline-block; font-size:12px; padding:2px 10px; border-radius:999px; color:#0b0a08; background:var(--need); font-weight:900; }
-  .result h3 { margin:6px 0 2px; font-size:18px; color:var(--cream); }
-  .result p { margin:0; font-size:12px; color:var(--muted); }
-
-  .btn-gold { display:block; width:100%; padding:15px; border:0; border-radius:999px; font:inherit; font-weight:900; font-size:16px; letter-spacing:.2em; color:#1a1407; background:linear-gradient(180deg,#f3dca0,#c9a253); box-shadow:0 0 24px rgba(217,180,106,.35); }
-  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .btn-line { padding:12px; border-radius:999px; border:1px solid var(--line); background:rgba(0,0,0,.5); color:var(--gold2); font:inherit; font-size:14px; }
-
-  /* 数据卡一排（参考站 140,000+ / 10 / 2 …） */
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .stat { text-align:center; padding:12px 6px; border-radius:12px; background:var(--glass); border:1px solid var(--line); }
-  .stat b { display:block; font-family:Marcellus,serif; font-size:24px; color:var(--gold2); }
-  .stat span { font-size:11px; color:var(--muted); }
-
-  /* 编号章节（参考站 01 02 03…） */
-  .chapters { border-top:1px solid var(--line); }
-  .chapters li { list-style:none; display:flex; gap:14px; padding:13px 2px; border-bottom:1px solid rgba(217,180,106,.2); font-size:14px; }
-  .chapters i { font-style:normal; color:var(--gold); font-family:Marcellus,serif; }
-  .chapters ul { margin:0; padding:0; }
-
-  nav { position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:space-around; padding:10px 6px calc(10px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.88); border-top:1px solid var(--line); backdrop-filter:blur(10px); }
-  nav a { flex:1; text-align:center; font-size:11px; color:var(--muted); text-decoration:none; }
-  nav a svg { display:block; margin:0 auto 4px; width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.6; }
-  nav a.on { color:var(--gold2); }
-  .note { text-align:center; font-size:11px; color:var(--muted); padding:8px 0 4px; }
-
-  /* ===== 开场：金色精灵球 ===== */
-  #intro { position:fixed; inset:0; z-index:50; display:grid; place-items:center; background:radial-gradient(ellipse at 50% 45%, #1c160c 0%, #000 65%); cursor:pointer; }
-  #intro .stagewrap { position:relative; width:min(62vw,300px); aspect-ratio:1; }
-  #intro .spinner { position:absolute; inset:0; animation:ballspin 4.5s linear infinite; transform-style:preserve-3d; }
-  @keyframes ballspin { from { transform:perspective(900px) rotateY(0); } to { transform:perspective(900px) rotateY(360deg); } }
-  #intro .half { position:absolute; left:0; width:100%; height:50%; overflow:hidden; transition:transform 1s cubic-bezier(.5,0,.3,1), opacity .5s .55s; }
-  #intro .half.top { top:0; } #intro .half.bot { bottom:0; }
-  #intro .half svg { position:absolute; left:0; width:100%; height:200%; }
-  #intro .half.top svg { top:0; } #intro .half.bot svg { bottom:0; }
-  #intro .glow { position:absolute; left:50%; top:50%; width:24%; aspect-ratio:1; border-radius:50%; transform:translate(-50%,-50%) scale(.2); opacity:0;
-    background:radial-gradient(circle, #fff8e0 0%, #f3dca0 35%, rgba(217,180,106,.5) 60%, transparent 72%); transition:transform 1.1s cubic-bezier(.7,0,.3,1) .3s, opacity .25s; }
-  #intro .hint { position:absolute; left:0; right:0; bottom:12vh; text-align:center; color:var(--gold2); font-size:15px; letter-spacing:.3em; animation:breathe 1.8s ease-in-out infinite; }
-  #intro .brand { position:absolute; left:0; right:0; top:12vh; text-align:center; }
-  #intro .brand b { display:block; font-size:24px; font-weight:900; letter-spacing:.2em; color:var(--gold2); }
-  #intro .brand small { font-size:10px; color:var(--gold); }
-  @keyframes breathe { 50% { opacity:.35; } }
-  #intro .spark { position:absolute; left:50%; top:50%; width:6px; height:6px; border-radius:50%; background:var(--gold2); box-shadow:0 0 10px var(--gold2); opacity:0; }
-  #intro.open { cursor:default; }
-  #intro.shake .spinner { animation:shake .22s linear; }
-  @keyframes shake { 0%,100% { transform:perspective(900px) rotateY(0) } 25% { transform:translateX(-6px) rotate(-4deg) } 75% { transform:translateX(6px) rotate(4deg) } }
-  #intro.open .spinner { animation:none; transform:perspective(900px) rotateY(0); }
-  #intro.open .half.top { transform:translateY(-70vh) rotate(-25deg); opacity:0; }
-  #intro.open .half.bot { transform:translateY(70vh) rotate(20deg); opacity:0; }
-  #intro.open .glow { opacity:1; transform:translate(-50%,-50%) scale(30); }
-  #intro.open .hint, #intro.open .brand { opacity:0; transition:opacity .3s; }
-  #intro.done { opacity:0; pointer-events:none; transition:opacity .5s; }
-  .skip { position:absolute; right:18px; top:18px; font-size:12px; color:var(--muted); border:1px solid rgba(217,180,106,.3); border-radius:999px; padding:5px 12px; background:none; }
-  /* 进入主页时的镜头拉近感 */
-  body.entering .app { animation:zoomin 1s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes zoomin { from { transform:scale(1.35); opacity:0; filter:blur(6px); } to { transform:none; opacity:1; filter:none; } }
-
-  /* ===== 主页：卡牌数据库 ===== */
-  .view[hidden] { display:none !important; }
-  .db-head { text-align:center; padding-top:4px; }
-  .db-head h1 { margin:0 0 4px; font-size:26px; font-weight:900; letter-spacing:.08em; color:var(--gold2); }
-  .db-head p { margin:0; font-size:13px; color:var(--muted); }
-  .search { width:100%; padding:12px 16px; border-radius:999px; border:1px solid var(--line); background:rgba(0,0,0,.55); color:var(--cream); font:inherit; font-size:14px; outline:none; }
-  .search::placeholder { color:var(--muted); }
-  .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; }
-  .chip { flex:none; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(0,0,0,.5); color:var(--muted); font:inherit; font-size:13px; }
-  .chip.on { color:#1a1407; background:linear-gradient(180deg,#f3dca0,#c9a253); border-color:transparent; font-weight:900; }
-  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  @media (min-width:700px) { main.wide { max-width:980px; } .grid { grid-template-columns:repeat(6,1fr); } }
-  .cardtile { position:relative; border-radius:8px; overflow:hidden; background:var(--glass); border:1px solid rgba(217,180,106,.3); transition:transform .2s, border-color .2s; }
-  .cardtile:hover { transform:translateY(-3px); border-color:var(--gold2); }
-  .cardtile img { display:block; width:100%; aspect-ratio:63/88; object-fit:cover; background:#15120c; }
-  .cardtile .cap { padding:5px 6px 6px; font-size:11px; line-height:1.3; }
-  .cardtile .cap b { display:block; color:var(--cream); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .cardtile .cap span { color:var(--muted); font-family:Marcellus,serif; letter-spacing:.05em; }
-  .cardtile .flag { position:absolute; top:5px; right:5px; font-size:10px; padding:1px 6px; border-radius:999px; background:var(--need); color:#0b0a08; font-weight:900; }
-  .cardtile .flag.rare { background:linear-gradient(180deg,#f3dca0,#c9a253); }
-  .count { font-size:12px; color:var(--muted); text-align:right; margin-top:-6px; }
-  .fab { position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:6; width:min(340px,80vw); }
-  .back { justify-self:start; font-size:13px; color:var(--gold2); background:none; border:1px solid var(--line); border-radius:999px; padding:6px 14px; font:inherit; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/proposal-dark.css?v=2">
 </head>
 <body>
-  <div class="wall" aria-hidden="true">
-    <img src="cards/showcase/base1-4.webp" alt=""><img src="cards/showcase/swsh7-215.webp" alt=""><img src="cards/showcase/neo1-9.webp" alt=""><img src="cards/showcase/ex15-100.webp" alt=""><img src="cards/showcase/neo4-107.webp" alt=""><img src="cards/showcase/swsh7-218.webp" alt=""><img src="cards/showcase/ex8-107.webp" alt=""><img src="cards/showcase/ecard3-146.webp" alt="">
-    <img src="cards/me01-077.webp" alt=""><img src="cards/me01-119.webp" alt=""><img src="cards/me01-133.webp" alt=""><img src="cards/me01-161.webp" alt=""><img src="cards/me01-178.webp" alt=""><img src="cards/me01-184.webp" alt=""><img src="cards/me01-104.webp" alt=""><img src="cards/me01-188.webp" alt="">
-    <img src="cards/showcase/ex8-107.webp" alt=""><img src="cards/showcase/neo4-107.webp" alt=""><img src="cards/me01-180.webp" alt=""><img src="cards/showcase/base1-4.webp" alt=""><img src="cards/me01-185.webp" alt=""><img src="cards/showcase/swsh7-215.webp" alt=""><img src="cards/me01-170.webp" alt=""><img src="cards/showcase/neo1-9.webp" alt="">
-    <img src="cards/me01-120.webp" alt=""><img src="cards/showcase/ecard3-146.webp" alt=""><img src="cards/me01-169.webp" alt=""><img src="cards/showcase/swsh7-218.webp" alt=""><img src="cards/me01-145.webp" alt=""><img src="cards/showcase/ex15-100.webp" alt=""><img src="cards/me01-094.webp" alt=""><img src="cards/me01-001.webp" alt="">
-  </div>
-  <div class="vignette" aria-hidden="true"></div>
-
+  <!-- ============ 开场：黑金精灵球硬币 ============ -->
   <div id="intro" role="button" aria-label="点击精灵球进入">
     <button class="skip" type="button">跳过</button>
     <div class="brand"><b>卡牌识别小助手</b><small class="latin">CARD · SCANNER</small></div>
-    <div class="stagewrap">
-      <div class="spinner">
-        <div class="half top"><svg viewBox="0 0 200 200" aria-hidden="true">
-          <defs>
-            <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe9b4"/><stop offset=".45" stop-color="#c79b45"/><stop offset=".7" stop-color="#8a6524"/><stop offset="1" stop-color="#f0d590"/></linearGradient>
-            <radialGradient id="bg2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3a2f1c"/><stop offset="1" stop-color="#0d0b07"/></radialGradient>
-          </defs>
-          <circle cx="100" cy="100" r="94" fill="url(#bg2)" stroke="url(#bg1)" stroke-width="6"/>
-          <path d="M6 100a94 94 0 0 1 188 0z" fill="url(#bg1)" opacity=".92"/>
-          <path d="M14 70a90 90 0 0 1 60-52" fill="none" stroke="#fff6d6" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-          <rect x="6" y="93" width="188" height="14" fill="#0d0b07" stroke="url(#bg1)" stroke-width="3"/>
-          <circle cx="100" cy="100" r="28" fill="#0d0b07" stroke="url(#bg1)" stroke-width="6"/>
-          <circle cx="100" cy="100" r="14" fill="url(#bg1)"/>
-          <circle cx="100" cy="100" r="88" fill="none" stroke="#f3dca0" stroke-width="1" stroke-dasharray="2 5" opacity=".5"/>
-        </svg></div>
-        <div class="half bot"><svg viewBox="0 0 200 200" aria-hidden="true">
-          <defs>
-            <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe9b4"/><stop offset=".45" stop-color="#c79b45"/><stop offset=".7" stop-color="#8a6524"/><stop offset="1" stop-color="#f0d590"/></linearGradient>
-            <radialGradient id="bg2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3a2f1c"/><stop offset="1" stop-color="#0d0b07"/></radialGradient>
-          </defs>
-          <circle cx="100" cy="100" r="94" fill="url(#bg2)" stroke="url(#bg1)" stroke-width="6"/>
-          <path d="M6 100a94 94 0 0 1 188 0z" fill="url(#bg1)" opacity=".92"/>
-          <path d="M14 70a90 90 0 0 1 60-52" fill="none" stroke="#fff6d6" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-          <rect x="6" y="93" width="188" height="14" fill="#0d0b07" stroke="url(#bg1)" stroke-width="3"/>
-          <circle cx="100" cy="100" r="28" fill="#0d0b07" stroke="url(#bg1)" stroke-width="6"/>
-          <circle cx="100" cy="100" r="14" fill="url(#bg1)"/>
-          <circle cx="100" cy="100" r="88" fill="none" stroke="#f3dca0" stroke-width="1" stroke-dasharray="2 5" opacity=".5"/>
-        </svg></div>
+    <div class="coinwrap">
+      <div class="coin" id="coin">
+        <div class="face back"></div>
+        <div class="edge"></div>
+        <div class="face front">
+          <div class="half top"></div>
+          <div class="half bot"></div>
+        </div>
       </div>
       <div class="glow"></div>
     </div>
     <p class="hint">点击精灵球进入</p>
   </div>
 
-  <div class="app">
+  <!-- ============ 左侧菜单（手机上是抽屉） ============ -->
+  <aside id="side" class="side">
+    <a class="side-logo" href="#home" data-go="home"><span class="mini-coin"></span><span><b>卡牌识别小助手</b><small class="latin">CARD · SCANNER</small></span></a>
+    <nav class="side-nav">
+      <a href="#home" data-go="home"><i>00</i>主页 · 卡牌墙</a>
+      <a href="#scan" data-go="scan"><i>01</i>扫卡识别</a>
+      <a href="#library" data-go="library"><i>02</i>牌库</a>
+      <a href="#rank" data-go="rank"><i>03</i>排行榜<em>敬请期待</em></a>
+      <a href="#trade" data-go="trade"><i>04</i>卡片交易<em>敬请期待</em></a>
+      <a href="#badge" data-go="badge"><i>05</i>图鉴成就<em>敬请期待</em></a>
+    </nav>
+    <p class="side-foot">卡牌资料来自 TCGdex · 中文为非官方翻译</p>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
 
-  <header>
-    <span class="menu latin">菜单</span>
-    <div class="wordmark"><b>卡牌识别小助手</b><small class="latin">CARD · SCANNER</small></div>
-    <span class="pill-outline">增强版</span>
+  <header class="topbar">
+    <button id="menuBtn" class="menu latin" type="button" aria-label="打开菜单"><span></span>菜单</button>
+    <a class="wordmark" href="#home" data-go="home"><b>卡牌识别小助手</b><small class="latin">CARD · SCANNER</small></a>
+    <a class="pill-outline" href="cloud.html">真实识别</a>
   </header>
 
-  <main id="home" class="view wide">
-    <section class="db-head">
-      <h1>卡牌数据库</h1>
-      <p id="dbSummary">正在读取卡牌库…</p>
-    </section>
-    <section class="stats">
-      <div class="stat"><b id="sTotal">—</b><span>收录卡牌</span></div>
-      <div class="stat"><b id="sSets">—</b><span>系列</span></div>
-      <div class="stat"><b id="sDeck">—</b><span>收集清单</span></div>
-    </section>
-    <input id="q" class="search" type="search" placeholder="搜索卡名或编号，例如 Lucario、077">
-    <div class="chips" id="chips">
-      <button class="chip on" data-f="all" type="button">全部</button>
-      <button class="chip" data-f="ex" type="button">ex 卡</button>
-      <button class="chip" data-f="deck" type="button">收集清单里的</button>
-      <button class="chip" data-f="rare" type="button">超编号稀有卡</button>
-    </div>
-    <p class="count" id="count"></p>
-    <section class="grid" id="grid"></section>
-    <div style="height:70px"></div>
-  </main>
-  <button class="btn-gold fab" id="toScan" type="button">开始识别</button>
-
-  <main id="scan" class="view" hidden>
-    <button class="back" id="toHome" type="button">← 回到卡牌数据库</button>
-    <section class="hero">
-      <svg class="coin" viewBox="0 0 120 120" aria-hidden="true">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".5" stop-color="#b8903f"/><stop offset="1" stop-color="#f0d590"/></linearGradient></defs>
-        <circle cx="60" cy="60" r="56" fill="#0f0d09" stroke="url(#g)" stroke-width="3"/>
-        <circle cx="60" cy="60" r="49" fill="none" stroke="url(#g)" stroke-width="1" stroke-dasharray="2 4"/>
-        <path d="M22 60a38 38 0 0 1 76 0z" fill="rgba(217,180,106,.22)" stroke="url(#g)" stroke-width="3"/>
-        <path d="M20 60h28M72 60h28" stroke="url(#g)" stroke-width="4"/>
-        <path d="M98 60a38 38 0 0 1-76 0" fill="none" stroke="url(#g)" stroke-width="3"/>
-        <circle cx="60" cy="60" r="12" fill="#0f0d09" stroke="url(#g)" stroke-width="3"/>
-        <circle cx="60" cy="60" r="5" fill="url(#g)"/>
-      </svg>
-      <h1>扫一扫，认出你的卡</h1>
-      <p>把卡牌放进金框，几秒内告诉你：要不要留。</p>
+  <div class="app" id="app">
+    <!-- 主页：卡牌墙，几行各自滚动 -->
+    <section id="v-home" class="view home">
+      <div class="home-head">
+        <h1>卡牌数据库</h1>
+        <p id="homeSub">正在读取卡牌…</p>
+      </div>
+      <div id="rows" class="rows"></div>
+      <p class="home-tip">悬停或按住可以拖动任意一行 · 点击卡牌查看介绍</p>
     </section>
 
-    <section class="scope">
-      <img class="card" src="cards/me01-077.webp" alt="">
-      <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
-      <i class="scanline"></i>
-      <div class="status">已识别 · 云端已确认</div>
+    <!-- 扫卡识别 -->
+    <section id="v-scan" class="view narrow" hidden>
+      <div class="sec-head"><i>01</i><h2>扫卡识别</h2></div>
+      <div class="scope">
+        <img class="card" src="cards/me01-077.webp" alt="">
+        <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+        <i class="scanline"></i>
+        <div class="status">已识别 · 云端已确认</div>
+      </div>
+      <div class="result">
+        <img src="cards/me01-077.webp" alt="">
+        <div><span class="tag">需要 · 请保留</span><h3>Mega Lucario ex</h3><p>Mega Evolution · No.077 · 已有 0 / 2</p></div>
+      </div>
+      <a class="btn-gold" href="cloud.html">打开真实识别（增强版）</a>
+      <p class="note">上面是新界面的样子；真正的识别功能在「增强版」里，改版确定后再换上新外观。</p>
     </section>
 
-    <section class="result">
-      <img src="cards/me01-077.webp" alt="">
-      <div>
-        <span class="tag">需要 · 请保留</span>
-        <h3>超级路卡利欧 ex</h3>
-        <p>Mega Evolution · No.077 · 已有 0 / 2</p>
+    <!-- 牌库 -->
+    <section id="v-library" class="view" hidden>
+      <div class="sec-head"><i>02</i><h2>牌库</h2>
+        <div class="seg" id="libTabs"><button class="on" data-t="cards" type="button">全部卡牌</button><button data-t="decks" type="button">阵容搭配</button></div>
+      </div>
+      <div id="libCards">
+        <input id="q" class="search" type="search" placeholder="搜索卡名或编号，例如 Lucario、077">
+        <div class="filters" id="filters"></div>
+        <p class="count" id="count"></p>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div id="libDecks" hidden>
+        <p class="note left">以下是用本卡库里的卡组成的<b>示例阵容核心</b>，演示用，不是比赛推荐。按标准规则：一副卡组 60 张，同名卡最多 4 张（基本能量不限），能量卡另外准备。</p>
+        <div id="decks"></div>
       </div>
     </section>
 
-    <button class="btn-gold" type="button">开始识别</button>
-    <div class="row"><button class="btn-line" type="button">切换摄像头</button><button class="btn-line" type="button">拍照 / 选图</button></div>
-
-    <section class="stats">
-      <div class="stat"><b>189</b><span>卡牌库</span></div>
-      <div class="stat"><b>4/11</b><span>已收集</span></div>
-      <div class="stat"><b>2.4s</b><span>平均识别</span></div>
+    <!-- 敬请期待 -->
+    <section id="v-rank" class="view narrow teaser" hidden>
+      <div class="sec-head"><i>03</i><h2>排行榜</h2><span class="soon">敬请期待</span></div>
+      <p class="lead">和好友、同城卡友比一比，看谁的收藏最多、最快集齐整套卡组。</p>
+      <div class="preview"><ol class="rank">
+        <li><b>1</b>小智同学<span>128 张</span></li><li><b>2</b>皮卡丘铁粉<span>97 张</span></li><li><b>3</b>喷火龙收藏家<span>85 张</span></li><li><b>4</b>训练家小霞<span>61 张</span></li><li class="me"><b>23</b>我<span>4 张</span></li>
+      </ol></div>
     </section>
-
-    <section class="chapters"><ul>
-      <li><i>01</i>卡牌数据库（主页）</li>
-      <li><i>02</i>我要收集的卡</li>
-      <li><i>03</i>结果颜色怎么看</li>
-      <li><i>04</i>排行榜 · 敬请期待</li>
-      <li><i>05</i>卡片交易 · 敬请期待</li>
-    </ul></section>
-    <p class="note">这是改版效果图，识别页只用来看样子，不能真的识别。</p>
-  </main>
-
+    <section id="v-trade" class="view narrow teaser" hidden>
+      <div class="sec-head"><i>04</i><h2>卡片交易</h2><span class="soon">敬请期待</span></div>
+      <p class="lead">多出来的卡挂出去，缺的卡找人换。扫一扫就能上架，不用手动填卡名。</p>
+      <div class="preview trades">
+        <div><img src="cards/showcase/neo1-9.webp" alt=""><p><b>洛奇亚 · Neo 初代</b>想换：烈空坐 VMAX</p></div>
+        <div><img src="cards/showcase/swsh7-215.webp" alt=""><p><b>月亮伊布 VMAX</b>想换：金星喷火龙</p></div>
+        <div><img src="cards/showcase/neo4-107.webp" alt=""><p><b>闪光喷火龙</b>想换：任意初版闪卡</p></div>
+      </div>
+    </section>
+    <section id="v-badge" class="view narrow teaser" hidden>
+      <div class="sec-head"><i>05</i><h2>图鉴成就</h2><span class="soon">敬请期待</span></div>
+      <p class="lead">每识别、收下一张卡都会点亮图鉴，完成挑战拿徽章。</p>
+      <div class="preview badges"><span class="on">初次识别</span><span class="on">收下第一张</span><span>集齐一套</span><span>闪卡猎人</span><span>连续 7 天</span><span>图鉴大师</span></div>
+    </section>
   </div>
-  <nav>
-    <a class="on" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>识别</a>
-    <a href="#"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M12 13v4M8 20h8M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>排行榜</a>
-    <a href="#"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>卡片交易</a>
-    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 7 5-3 5 3-2-7"/></svg>图鉴成就</a>
-  </nav>
 
-<script>
-// 开场动画：点精灵球 → 上下两半飞开 + 中心金光放大 → 主页从放大状态拉近出现
-const intro = document.getElementById('intro');
-function sparks() {
-  const wrap = intro.querySelector('.stagewrap');
-  for (let i = 0; i < 22; i++) {
-    const s = document.createElement('i'); s.className = 'spark'; wrap.appendChild(s);
-    const a = (i / 22) * Math.PI * 2, d = 120 + Math.random() * 160;
-    s.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) scale(.3)`, opacity: 0 }],
-      { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
-  }
-}
-function enter(fast) {
-  if (intro.classList.contains('open') || intro.classList.contains('shake')) return;
-  if (fast) {
-    intro.classList.add('open', 'done'); document.body.classList.add('entering');
-    return setTimeout(() => intro.remove(), 500);
-  }
-  intro.classList.add('shake'); // 先抖一下，再裂开
-  setTimeout(() => { intro.classList.remove('shake'); intro.classList.add('open'); sparks(); }, 220);
-  setTimeout(() => { document.body.classList.add('entering'); intro.classList.add('done'); }, 1150);
-  setTimeout(() => intro.remove(), 1800);
-}
-intro.addEventListener('click', () => enter(false));
-intro.querySelector('.skip').addEventListener('click', (e) => { e.stopPropagation(); enter(true); });
-if (location.search.includes('skip')) enter(true);
+  <!-- 卡牌介绍弹窗 -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-bg"></div>
+    <div class="modal-body" role="dialog" aria-modal="true">
+      <button class="close" type="button" aria-label="关闭">×</button>
+      <div class="m-card"><img id="mImg" alt=""></div>
+      <div class="m-info" id="mInfo"></div>
+    </div>
+  </div>
 
-// 主页：读取真实的卡牌库，列成可搜索的卡牌墙
-const $ = (id) => document.getElementById(id);
-let all = [], deckIds = new Set(), filter = 'all';
-const rare = (c) => parseInt(c.number, 10) > 132;
-function render() {
-  const q = $('q').value.trim().toLowerCase();
-  const list = all.filter((c) =>
-    (filter === 'all' || (filter === 'ex' && / ex$/i.test(c.name)) || (filter === 'deck' && deckIds.has(c.id)) || (filter === 'rare' && rare(c))) &&
-    (!q || c.name.toLowerCase().includes(q) || c.number.includes(q)));
-  $('count').textContent = `共 ${list.length} 张`;
-  const grid = $('grid'); grid.textContent = '';
-  for (const c of list) {
-    const t = document.createElement('div'); t.className = 'cardtile';
-    const img = document.createElement('img'); img.loading = 'lazy'; img.src = c.image; img.alt = c.name;
-    const cap = document.createElement('div'); cap.className = 'cap';
-    const b = document.createElement('b'); b.textContent = c.name;
-    const sp = document.createElement('span'); sp.textContent = `No.${c.number}`;
-    cap.append(b, sp); t.append(img, cap);
-    if (deckIds.has(c.id) || rare(c)) { const f = document.createElement('em'); f.className = 'flag' + (deckIds.has(c.id) ? '' : ' rare'); f.textContent = deckIds.has(c.id) ? '清单' : '稀有'; t.append(f); }
-    grid.append(t);
-  }
-}
-Promise.all([fetch('data/cards.json').then((r) => r.json()), fetch('data/deck.json').then((r) => r.json())]).then(([db, deck]) => {
-  all = db.cards.filter((c) => !c.reject);
-  deckIds = new Set(deck.cards.map((c) => c.id));
-  const sets = new Set(all.map((c) => c.set));
-  $('sTotal').textContent = all.length; $('sSets').textContent = sets.size; $('sDeck').textContent = deckIds.size;
-  $('dbSummary').textContent = `当前收录：${[...sets].join('、')}（英文版）`;
-  render();
-});
-$('q').addEventListener('input', render);
-$('chips').addEventListener('click', (e) => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  filter = b.dataset.f; for (const c of $('chips').children) c.classList.toggle('on', c === b); render();
-});
-$('toScan').addEventListener('click', () => { $('home').hidden = true; $('toScan').hidden = true; $('scan').hidden = false; scrollTo(0, 0); });
-$('toHome').addEventListener('click', () => { $('scan').hidden = true; $('home').hidden = false; $('toScan').hidden = false; scrollTo(0, 0); });
-</script>
+  <script type="module" src="js/proposal-dark.js?v=2"></script>
 </body>
 </html>
