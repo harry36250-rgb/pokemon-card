@@ -10,7 +10,7 @@ import { Stabilizer, State } from './stabilizer.js';
 import { toSquareImageData, grabFrame, rectToQuad } from './preprocess.js';
 import { cloudUrl, askCloud, matchCloud } from './cloud.js';
 
-export function createScanner({ video, guide, status, button, onResult, onCheck }) {
+export function createScanner({ video, guide, status, button, onResult, onCheck, onScanning }) {
   const CLOUD = cloudUrl();
   const camera = new Camera(video);
   const embedder = new Embedder();
@@ -35,9 +35,11 @@ export function createScanner({ video, guide, status, button, onResult, onCheck 
   let lockSeq = 0;
   let lastRun = null;
 
+  // 提示条只在需要用户注意时出现：加载中、识别中、未识别到、出错；待机和识别完成时隐藏
   const setStatus = (text, tone = 'idle') => {
     status.textContent = text;
     status.dataset.tone = tone;
+    status.hidden = tone === 'idle' || tone === 'ready';
   };
   const show = (hit) => {
     shown = hit;
@@ -214,6 +216,7 @@ export function createScanner({ video, guide, status, button, onResult, onCheck 
       lastRun = null;
       scanning = true;
       timer = setInterval(tick, 1000 / CONFIG.SCAN_FPS);
+      onScanning?.(true);
       button.textContent = '停止识别';
       button.dataset.scanning = '1';
       guide.dataset.state = State.IDLE;
@@ -226,6 +229,7 @@ export function createScanner({ video, guide, status, button, onResult, onCheck 
     scanning = false;
     clearInterval(timer);
     camera.stop();
+    onScanning?.(false);
     button.textContent = '开始识别';
     button.dataset.scanning = '';
     guide.dataset.state = 'idle';

@@ -578,6 +578,7 @@ $('libTabs').addEventListener('click', (e) => {
 /* ---------------- 扫卡识别 ---------------- */
 const scanBox = $('scanResult');
 function scanMsg(title, text) {
+  clearInterval(showTimer);
   scanBox.textContent = '';
   const d = el('div', 'miss-box');
   const w = el('div');
@@ -585,14 +586,90 @@ function scanMsg(title, text) {
   d.appendChild(w);
   scanBox.appendChild(d);
 }
+/** 待机：慢慢转动的 3D 展示卡（背面是卡背），每转一圈换一张卡库里的卡 */
+let showTimer = 0;
 function scanIdle() {
+  clearInterval(showTimer);
   scanBox.textContent = '';
-  const d = el('div', 'scan-empty');
+  const box = el('div', 'showcase');
   const w = el('div');
-  w.append(el('span', 'mini-coin big'), el('p', '', '把卡牌放进金框里，识别到的卡会在这里显示完整介绍'));
-  d.appendChild(w);
-  scanBox.appendChild(d);
+  const card = el('div', 'show-card');
+  const front = el('img');
+  const back = el('div', 'back'); // 卡背用自己画的黑金图案
+  back.appendChild(el('span', 'mini-coin big'));
+  card.append(front, back);
+  const cap = el('p', 'cap');
+  const pickShow = () => {
+    const c = CARDS[Math.floor(Math.random() * CARDS.length)];
+    front.src = c.image;
+    front.alt = c.name;
+    // 卡名等正面转回来时再换
+    setTimeout(() => {
+      cap.textContent = '';
+      cap.append(el('b', '', ZH[c.id]?.name || c.name), '把卡牌放进左边的金框里，识别到的卡会在这里显示完整介绍');
+    }, first ? 0 : 1500);
+    first = false;
+  };
+  let first = true;
+  pickShow();
+  // 每圈 6 秒，背面朝前时（转到一半）换卡，看不到换的瞬间
+  setTimeout(() => {
+    pickShow();
+    showTimer = setInterval(pickShow, 6000);
+  }, 3000);
+  w.append(card, cap);
+  box.appendChild(w);
+  scanBox.appendChild(box);
 }
+
+/* 最近识别（最多 10 张，存在本机）和收藏进度 */
+const RKEY = 'cardscanner.recent.v1';
+let RECENT = [];
+try {
+  RECENT = JSON.parse(localStorage.getItem(RKEY)) || [];
+} catch {
+  RECENT = [];
+}
+function pushRecent(id) {
+  RECENT = [id, ...RECENT.filter((x) => x !== id)].slice(0, 10);
+  localStorage.setItem(RKEY, JSON.stringify(RECENT));
+  renderRecent();
+}
+function renderRecent() {
+  const box = $('recent');
+  box.textContent = '';
+  const list = RECENT.map((id) => byId.get(id)).filter(Boolean);
+  if (!list.length) return box.appendChild(el('p', 'none', '还没有识别过卡牌。识别到的卡会出现在这里，点一下可以再看介绍。'));
+  for (const c of list) {
+    const img = el('img');
+    img.src = c.image;
+    img.alt = c.name;
+    img.title = ZH[c.id]?.name || c.name;
+    img.addEventListener('click', () => openCard(c.id, img));
+    box.appendChild(img);
+  }
+}
+function renderScanProgress() {
+  const have = CARDS.filter((c) => owned(c.id)).length;
+  const box = $('scanProgress');
+  box.textContent = '';
+  const ring = el('div', 'ring');
+  ring.style.setProperty('--p', ((have / CARDS.length) * 100).toFixed(1));
+  const inner = el('div');
+  const t = el('b', '', String(have));
+  t.appendChild(el('small', '', `/ ${CARDS.length}`));
+  inner.appendChild(t);
+  ring.appendChild(inner);
+  const p = el('p', '', '已收集种类 · ');
+  const a = el('a', '', '查看我的');
+  a.href = '#library';
+  a.dataset.go = 'library';
+  p.appendChild(a);
+  box.append(ring, p);
+}
+renderRecent();
+renderScanProgress();
+
 let checkLine = null;
 function showScan(hit) {
   checkLine = null;
@@ -603,7 +680,9 @@ function showScan(hit) {
     const name = o.name_en && o.name && o.name_en !== o.name ? `${o.name}（${o.name_en}）` : o.name_en || o.name || '未知卡牌';
     return scanMsg(name, `识别出来了，但这张卡不在当前卡牌库（超级进化 ME01）里。${o.set_name || o.set_code ? '系列：' + (o.set_name || o.set_code) : ''}`);
   }
+  clearInterval(showTimer);
   const c = byId.get(hit.card.id);
+  pushRecent(c.id);
   scanBox.textContent = '';
   const wrap = el('div', 'scan-card');
   const img = el('img');
@@ -624,6 +703,7 @@ function showScan(hit) {
     btn.type = 'button';
     btn.addEventListener('click', () => {
       addOwned(c.id);
+      renderScanProgress();
       btn.textContent = `已收藏（共 ${owned(c.id)} 张）`;
       btn.disabled = true;
     });
@@ -642,6 +722,7 @@ onView = async (view) => {
       status: $('status'),
       button: $('startBtn'),
       onResult: showScan,
+      onScanning: (on) => $('v-scan').classList.toggle('live', on),
       onCheck: (text, tone) => {
         if (checkLine) {
           checkLine.textContent = text;

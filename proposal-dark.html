@@ -7,7 +7,7 @@
 <title>改版提案 · 暗金风格</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/proposal-dark.css?v=4">
+<link rel="stylesheet" href="css/proposal-dark.css?v=6">
 </head>
 <body>
   <!-- ============ 开场：黑金精灵球硬币 ============ -->
@@ -56,13 +56,20 @@
         <div class="scan-left">
           <div class="scope" id="scope">
             <video id="video" playsinline muted></video>
-            <div class="guide" id="guide" data-state="idle"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><i class="scanline"></i></div>
-            <div class="status" id="status">准备中…</div>
+            <div class="guide" id="guide" data-state="idle"><i class="ghost"></i><i class="idle-line"></i><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><i class="scanline"></i></div>
+            <div class="status" id="status" hidden></div>
           </div>
           <button class="btn-gold" id="startBtn" type="button" disabled>开始识别</button>
         </div>
-        <div class="scan-right" id="scanResult">
-          <div class="scan-empty"><span class="mini-coin big"></span><p>把卡牌放进金框里<br>识别到的卡会在这里显示完整介绍</p></div>
+        <div class="scan-side">
+          <div class="scan-right" id="scanResult"></div>
+          <div class="scan-extra">
+            <div class="recent-box">
+              <h3 class="sub-h">最近识别</h3>
+              <div class="recent" id="recent"></div>
+            </div>
+            <div class="progress-box" id="scanProgress"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -121,6 +128,6 @@
   </div>
 
   <meta name="cloud-url" content="https://pokemon-card-cloud.ruagoodsir.workers.dev/recognize">
-  <script type="module" src="js/proposal-dark.js?v=5"></script>
+  <script type="module" src="js/proposal-dark.js?v=6"></script>
 </body>
 </html>
