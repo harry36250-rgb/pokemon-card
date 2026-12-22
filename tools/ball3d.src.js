@@ -40,6 +40,35 @@ function glowTexture([r, g, b]) {
   return t;
 }
 
+/** 光束贴图：底部最亮、往上渐暗，左右边缘柔和 */
+function rayTexture() {
+  const W = 64;
+  const H = 512;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d');
+  const img = x.createImageData(W, H);
+  for (let y = 0; y < H; y++) {
+    const along = Math.pow(1 - y / H, 1.6) * Math.min(1, (y / H) * 30 + 0.2);
+    for (let i = 0; i < W; i++) {
+      const d = (i / (W - 1) - 0.5) / 0.2;
+      const a = along * Math.exp(-d * d);
+      const k = (y * W + i) * 4;
+      img.data[k] = 255;
+      img.data[k + 1] = 244;
+      img.data[k + 2] = 226;
+      img.data[k + 3] = Math.round(255 * a);
+    }
+  }
+  x.putImageData(img, 0, 0);
+  // 贴图第 0 行在上方：翻转，让亮的一端在锚点（下方）
+  const t = new THREE.CanvasTexture(c);
+  t.flipY = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 /**
  * 拉丝金属纹路：沿着球的经线方向（贴图横向）拉长的细纹，用作粗糙度和凹凸贴图。
  * 每行亮度随机，横向只轻微变化，看起来就像绕着球一圈圈打磨出来的。
@@ -148,6 +177,37 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
   glow.scale.setScalar(0.4);
   glow.position.y = 0.02; // 光从球口透出来，掀盖后才看得见
   ball.add(glow);
+  // 打开时从球口迸出的光束：长短、粗细、亮度、角度都随机，像强光四散，而不是一个圆
+  const rayTex = rayTexture();
+  const rays = [];
+  let rs = 11;
+  const rr = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 34; i++) {
+    const m = new THREE.SpriteMaterial({ map: rayTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const sp = new THREE.Sprite(m);
+    sp.center.set(0.5, 0); // 以底部为锚点，旋转和伸长都从球口出发
+    sp.position.set(0, 0.04, 0);
+    // 角度多数朝上方扇形散开，少数斜向两侧
+    const spread = rr() < 0.75 ? (rr() - 0.5) * 2.4 : (rr() < 0.5 ? -1 : 1) * (1.2 + rr() * 0.9);
+    rays.push({ sp, m, angle: spread, len: 1.2 + Math.pow(rr(), 1.7) * 4.5, w: 0.04 + Math.pow(rr(), 2) * 0.26, bright: 0.35 + rr() * 0.65, delay: rr() * 0.25, wob: rr() * 6.28 });
+    ball.add(sp);
+  }
+  // 飞散的光点
+  const N = 140;
+  const sparkPos = new Float32Array(N * 3);
+  const sparkVel = [];
+  for (let i = 0; i < N; i++) {
+    const a = (rr() - 0.5) * 2.6;
+    const sp = 0.8 + rr() * 2.4;
+    const ph = rr() * Math.PI * 2;
+    sparkVel.push([Math.sin(a) * Math.cos(ph) * sp, Math.cos(a) * sp * (0.6 + rr() * 0.6), Math.sin(a) * Math.sin(ph) * sp, rr() * 0.3]);
+  }
+  const sparkGeo = new THREE.BufferGeometry();
+  sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+  const sparkMat = new THREE.PointsMaterial({ map: glowTexture(T.glow), size: 0.07, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const sparks = new THREE.Points(sparkGeo, sparkMat);
+  ball.add(sparks);
+
   const coreLight = new THREE.PointLight(0xfff4e6, 0, 3, 2);
   coreLight.position.y = -0.3;
   ball.add(coreLight);
@@ -214,7 +274,7 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
   const seg = (s, a, b) => clamp((s - a) / (b - a));
   let from = null;
   const camMid = new THREE.Vector3(0, 1.7, 1.6); // 镜头先抬高越过球口
-  const camEnd = new THREE.Vector3(0, 0.35, 0.02); // 再俯冲进球里
+  const camEnd = new THREE.Vector3(0, 1.0, 0.3); // 再俯冲到球口正上方，光束从镜头两侧掠过
   const camTmp = new THREE.Vector3();
   const lookEnd = new THREE.Vector3(0, -0.35, 0);
   const lookNow = new THREE.Vector3();
@@ -229,17 +289,38 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
     hinge.rotation.x = -1.7 * b;
     // 0.55–1.4s：球里的白光慢慢亮起
     const g = ease(seg(s, 0.55, 1.4));
-    coreLight.intensity = 5 * g;
     // 0.95–1.9s：镜头加速探进球里，光斑跟着放大铺满画面
     const c = seg(s, 0.95, DUR);
     const ci = ease(c);
+    coreLight.intensity = 9 * g * (1 - 0.5 * c);
     // 二次贝塞尔曲线：起点 → 高处 → 球里，转弯平滑
     camTmp.lerpVectors(from.cam, camMid, ci);
     camera.position.lerpVectors(from.cam, camMid, ci).lerp(camTmp.lerpVectors(camMid, camEnd, ci), ci);
     lookNow.lerpVectors(look, lookEnd, ci);
     camera.lookAt(lookNow);
-    glowMat.opacity = 0.9 * g;
-    glow.scale.setScalar(0.3 + 0.9 * g + 1.1 * easeIn(c));
+    glowMat.opacity = 0.8 * g * (1 - 0.4 * c);
+    glow.scale.setScalar(0.3 + 0.5 * g + 0.6 * easeIn(c));
+    // 光束：0.6s 起陆续迸出，1.0–1.4s 最亮，随后随镜头冲进去变得更长更亮
+    for (const r of rays) {
+      const k = easeOut(seg(s, 0.6 + r.delay, 1.15 + r.delay));
+      const pulse = 0.85 + 0.15 * Math.sin(s * 9 + r.wob);
+      r.m.opacity = r.bright * k * pulse * (1 - 0.35 * c);
+      r.m.rotation = r.angle + Math.sin(s * 1.5 + r.wob) * 0.03;
+      r.sp.scale.set(r.w * (1 + 0.5 * c), r.len * (0.15 + 0.85 * k) * (1 + 0.5 * c), 1);
+    }
+    // 光点：0.65s 起从球口向外飞散，越飞越暗
+    const ps = sparkGeo.attributes.position.array;
+    let alive = 0;
+    for (let i = 0; i < N; i++) {
+      const v = sparkVel[i];
+      const t = Math.max(0, s - 0.65 - v[3]);
+      ps[i * 3] = v[0] * t;
+      ps[i * 3 + 1] = 0.04 + v[1] * t - 0.25 * t * t;
+      ps[i * 3 + 2] = v[2] * t;
+      if (t > 0) alive++;
+    }
+    sparkGeo.attributes.position.needsUpdate = true;
+    sparkMat.opacity = alive ? Math.max(0, 1 - seg(s, 1.1, 1.9)) : 0;
   }
   function begin() {
     spin = false;
@@ -256,7 +337,7 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
       opening = (now) => {
         const s = (now - start) / 1000;
         pose(Math.min(s, DUR));
-        if (!flashed && s > 1.5) {
+        if (!flashed && s > 1.3) {
           flashed = true;
           onFlash?.();
         }
