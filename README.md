@@ -1,12 +1,14 @@
-# 宝可梦卡牌识别 Demo
+# CARD SCANNER · 宝可梦卡牌识别
 
-在线体验（首次打开约下载 40 MB）：
-- 本地版：https://harry36250-rgb.github.io/pokemon-card/ ——全部在手机上算，不联网、不花钱
-- 云端增强版：https://harry36250-rgb.github.io/pokemon-card/cloud.html ——本地认不出时，再请云端视觉大模型读卡名、编号和系列（需要先部署 `server/`，见 [server/README.md](server/README.md)）
+在线体验：https://harry36250-rgb.github.io/pokemon-card/ （首次进入扫卡页约下载 40 MB 识别模型）
 
-两个版本页面顶部可以互相切换，方便对比展示。加云端之前的纯本地代码保留在分支 `v1-local`。
+黑金风格的单页网站：点击 3D 精灵球开场，卡牌飞出组成卡牌墙；左侧菜单有扫卡识别、牌库（「我的」收藏和阵容、「全部卡牌」筛选）以及几个敬请期待的功能。扫卡识别先在浏览器本地找卡、比对，本地认不出或锁定后，再请云端视觉模型读卡复核（需要部署 `server/`，见 [server/README.md](server/README.md)）。收藏和最近识别存在浏览器本地。
 
-纯静态网页：打开摄像头，点「开始识别」后自动连续识别识别框里的卡牌，连续几帧认出同一张卡才显示结果，并按预设目标卡组用四种颜色提示：绿色需要（有提示音，可点「收下这张」）、蓝色已集齐、灰色不在卡组里、黄色认不出。没有摄像头权限时可以用「拍照 / 选图识别」。所有识别都在浏览器本地完成，不需要后端，也不访问国外 CDN 或 Hugging Face。
+旧网址 `cloud.html`、`proposal-dark.html` 会自动跳转到主页面。之前的基础版（本地）和增强版（云端）页面保留在分支 `legacy-basic-cloud`；更早的纯本地代码在分支 `v1-local`。
+
+开场参数：网址加 `?intro=zoom` 换成“镜头冲进球里”的开场，加 `?ball=gold` 换成全金精灵球，加 `?skip` 跳过开场。
+
+卡牌中文：有官方中文资料的卡（188 张里 183 张）取自宝可梦官方繁体中文卡牌库，转成简体（`data/cards-zh.json`，`official: true`）；其余为参考译文。
 
 第一版卡库用 [TCGdex](https://tcgdex.dev/) 上英文版 Mega Evolution 系列（me01，188 张）的卡图，仅用于内部演示。视频里那包是日版「メガブレイブ」（M1L），TCGdex 有它的卡牌信息但没有卡图；英文版收录了同样的插画，所以先用英文图。卡名会显示英文。
 
@@ -17,33 +19,37 @@
 3. 图片特征模型 DINOv2-small（量化版，约 20 多 MB）输出整体特征，以及卡面切成 3×2 共 6 块的区块特征（`js/embedder.worker.js`）。
 4. 与提前算好的卡牌库向量比较（`js/matcher.js`）：分数 = 整体相似度 × 0.5 + 6 块相似度平均 × 0.5，一两块被反光盖住也能认。比较前先减去全库平均向量（避免少数卡和什么都像）。库里每张卡存正放和倒放两个方向，卡倒着拿也能认。库里还有一张“卡背”，最像卡背时不算认出。
 5. 摄像头模式：最近 4 帧里有 3 帧指向同一张卡，且分数和领先幅度达标，才确认结果；确认后锁定，卡牌移开约 0.6 秒后解锁（`js/stabilizer.js`）。拍照模式：照片里找到的几个四边形、画面中央几个卡牌比例框、整张图各识别一次，取最可信的结果。
-6. 云端增强版（`cloud.html` + `js/cloud.js`）：框里有卡 2.5 秒还没认出、或拍照没把握时，把拉正后的卡面发给 `server/` 转发服务，让视觉大模型读出卡名、编号、系列。按英文卡名（日文卡也让模型给英文名）对回卡库：在库里就按卡组提示；不在库里就用紫色显示卡名和系列。每次进框只问一次云端。
-7. 查目标卡组（`data/deck.json` 预设，收集进度存在浏览器本地，刷新不丢），给出需要 / 已集齐 / 不需要的提示；框里有卡但约 2.5 秒都确认不了（例如卡不在卡库里），提示认不出。
+6. 云端识别（`js/cloud.js`）：框里有卡 2.5 秒还没认出、或拍照没把握时，把拉正后的卡面发给 `server/` 转发服务，让视觉大模型读出卡名、编号、系列。按英文卡名（日文卡也让模型给英文名）对回卡库：在库里就按卡组提示；不在库里就用紫色显示卡名和系列。每次进框只问一次云端。
+7. 识别结果显示卡牌完整介绍、所属阵容和是否已收集，可以一键收进「我的」；框里有卡但都确认不了时，提示未识别到卡牌。
 
 ## 目录结构
 
 ```
-index.html                 扫描页面
-css/style.css              样式（手机优先，大按钮）
+index.html                 主页面（开场、卡牌墙、扫卡、牌库）
+cloud.html, proposal-dark.html  旧网址，自动跳转到主页面
+css/proposal-dark.css      样式
 js/
+  proposal-dark.js         页面主逻辑：开场、卡牌墙、卡牌介绍、牌库、收藏
+  scan-dark.js             扫卡识别流程（本地识别 + 云端兜底和复核）
+  ball3d.js                3D 精灵球（由 tools/ball3d.src.js 打包）
   config.js                所有参数：模型、帧率、确认帧数、分数门槛
-  app.js                   页面主逻辑
-  camera.js                摄像头开关、前后切换、识别框位置
+  camera.js                摄像头开关、识别框位置
   preprocess.js            卡图预处理（网页和建库共用）
   embedder.js              Worker 封装
   embedder.worker.js       加载本地模型，计算向量（整体 + 分块）
   detector.js              找卡 Worker 封装
   detector.worker.js       OpenCV.js 找卡边框并拉正
-  cloud.js                 云端兜底：发图、把结果对回卡库
-cloud.html                 云端增强版页面（和 index.html 只差顶部的 cloud-url）
+  cloud.js                 云端识别：发图、把结果对回卡库
 server/                    云端识别转发服务（Cloudflare Workers / Node）
   matcher.js               向量文件读写、相似度检索
   stabilizer.js            连续帧确认与锁定
-  deck.js                  目标卡组判断
+  deck.js                  目标卡组判断（单元测试用）
 data/
   cards.json               卡牌信息（脚本生成）
   embeddings.bin           卡牌向量（工具页生成）
-  deck.json                目标卡组
+  deck.json                第一次打开时「我的」收藏的初始数据
+  cards-detail.json        卡牌详细资料（TCGdex）
+  cards-zh.json            卡牌中文
 cards/                     卡图（脚本下载）
 models/                    识别模型（脚本下载，随网页部署）
 vendor/                    Transformers.js 4.3.2、ONNX Runtime Web、OpenCV.js 4.10 运行文件（已放好）

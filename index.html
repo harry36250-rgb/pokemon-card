@@ -1,185 +1,133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>宝可梦卡牌识别 Demo</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/cloud-theme.css?v=7">
-  <link rel="stylesheet" href="css/tabs.css?v=7">
-  <link rel="stylesheet" href="css/basic.css?v=7">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>改版提案 · 暗金风格</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/proposal-dark.css?v=11">
 </head>
-<body class="cartoon basic">
-  <!-- 背景装饰：精灵球花纹、属性色彩带、草丛（自己画的），两边漂浮着几张最知名的高价宝可梦卡（卡图来自 TCGdex） -->
-  <div class="scenery" aria-hidden="true">
-    <div class="ball-pattern"></div>
-    <div class="type-ribbon"></div>
-    <img class="float-card f1" src="cards/showcase/base1-4.webp" alt="" title="初版基础系列 喷火龙">
-    <img class="float-card f2" src="cards/showcase/swsh7-215.webp" alt="" title="月亮伊布 Umbreon VMAX">
-    <img class="float-card f3" src="cards/showcase/neo1-9.webp" alt="" title="Neo 初代 洛奇亚">
-    <img class="float-card f4" src="cards/showcase/ex15-100.webp" alt="" title="金星 喷火龙">
-    <svg class="meadow" viewBox="0 0 400 90" preserveAspectRatio="none">
-      <path d="M0 90 L10 40 L22 90 L30 30 L42 90 L52 45 L60 90 L72 25 L84 90 L95 50 L104 90 L116 32 L128 90 L140 44 L150 90 L162 28 L174 90 L186 48 L196 90 L208 30 L220 90 L232 42 L242 90 L254 26 L266 90 L278 46 L288 90 L300 30 L312 90 L324 44 L334 90 L346 28 L358 90 L370 46 L380 90 L392 34 L400 90Z" fill="#5fbf4a" stroke="#2b2d42" stroke-width="2" stroke-linejoin="round"/>
-    </svg>
+<body>
+  <!-- ============ 开场：黑金精灵球硬币 ============ -->
+  <div id="intro" role="button" aria-label="点击精灵球进入">
+    <canvas id="ballCanvas"></canvas>
+    <div class="brand"><span class="wm">CARD SCANNER</span></div>
+    <p class="hint">点击精灵球进入</p>
+    <div class="flash"></div>
   </div>
 
-  <header class="dex-top">
-    <div class="topbar">
-      <span class="logo-ball" aria-hidden="true"></span>
-      <span class="lights" aria-hidden="true"><i class="l-red"></i><i class="l-yellow"></i><i class="l-green"></i></span>
-      <div class="title-wrap">
-        <h1>卡牌识别小助手</h1>
-      </div>
-    </div>
+  <!-- ============ 左侧菜单（手机上是抽屉） ============ -->
+  <aside id="side" class="side">
+    <a class="side-logo" href="#home" data-go="home"><span class="mini-coin"></span><span class="wm">CARD SCANNER</span></a>
+    <nav class="side-nav">
+      <a href="#scan" data-go="scan"><i>01</i>扫卡识别</a>
+      <a href="#library" data-go="library"><i>02</i>牌库</a>
+      <a href="#rank" data-go="rank"><i>03</i>排行榜<em>敬请期待</em></a>
+      <a href="#trade" data-go="trade"><i>04</i>卡片交易<em>敬请期待</em></a>
+      <a href="#badge" data-go="badge"><i>05</i>图鉴成就<em>敬请期待</em></a>
+    </nav>
+    <p class="side-foot">卡牌资料来自 TCGdex · 中文为非官方翻译</p>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+
+  <header class="topbar">
+    <button id="menuBtn" class="menu latin" type="button" aria-label="打开菜单"><span></span>菜单</button>
+    <a class="wordmark" href="#home" data-go="home"><span class="wm">CARD SCANNER</span></a>
+    <span class="topbar-gap"></span>
   </header>
 
-  <main id="tab-scan" class="tab-panel">
-    <section class="stage">
-      <video id="video" playsinline muted></video>
-      <div id="guide" class="guide" data-state="idle" hidden></div>
-      <div class="stage-hint" aria-hidden="true">
-        <span class="badge-energy grass"></span><span class="badge-energy fire"></span><span class="badge-energy water"></span><span class="badge-energy bolt"></span>
+  <div class="app" id="app">
+    <!-- 主页：卡牌墙，几行各自滚动 -->
+    <section id="v-home" class="view home">
+      <div class="home-head">
+        <h1>卡牌数据库</h1>
+        <p id="homeSub">正在读取卡牌…</p>
       </div>
-      <p id="status" class="status" data-tone="idle">正在启动…</p>
+      <div id="rows" class="rows"></div>
+      <p class="home-tip">悬停或按住可以拖动任意一行 · 点击卡牌查看介绍</p>
     </section>
 
-    <section id="result" class="result" data-verdict="skip" hidden>
-      <img id="resultImg" alt="">
-      <div class="result-text">
-        <p id="resultVerdict" class="verdict"></p>
-        <p id="resultName" class="name"></p>
-        <p id="resultMeta" class="meta"></p>
-        <button id="collectBtn" class="collect" type="button" hidden>＋ 收下这张</button>
-      </div>
-    </section>
-
-    <section class="controls">
-      <button id="startBtn" class="primary" type="button">识别一张</button>
-      <button id="switchBtn" type="button">🔄 切换摄像头</button>
-      <label class="upload">
-        📷 拍照 / 选图
-        <input id="uploadInput" type="file" accept="image/*" capture="environment" hidden>
-      </label>
-    </section>
-
-    <section class="deck">
-      <div class="deck-head">
-        <h2><span class="mini-ball"></span>我要收集的卡</h2>
-        <span id="deckCount" class="deck-count"></span>
-      </div>
-      <p class="deck-help">
-        这是一份<b>示例收集清单</b>（<span id="deckName">目标卡组</span>）：列出想凑齐的卡和每种要几张。
-        扫到清单里还缺的卡会亮<b class="c-need">绿色</b>，点「收下这张」就记上一张；凑齐后变<b class="c-complete">蓝色</b>。
-      </p>
-      <div class="bar"><div id="deckBar"></div></div>
-      <ul id="deckList" class="deck-list"></ul>
-      <div class="deck-actions">
-        <button id="undoBtn" type="button" disabled>↩ 撤销上一次</button>
-        <button id="resetBtn" type="button">⟳ 重置进度</button>
+    <!-- 扫卡识别 -->
+    <section id="v-scan" class="view scanview" hidden>
+      <div class="sec-head"><i>01</i><h2>扫卡识别</h2></div>
+      <div class="scan-grid">
+        <div class="scan-left">
+          <div class="scope" id="scope">
+            <video id="video" playsinline muted></video>
+            <div class="guide" id="guide" data-state="idle"><i class="ghost"></i><i class="idle-line"></i><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><i class="scanline"></i></div>
+            <div class="status" id="status" hidden></div>
+          </div>
+          <button class="btn-gold" id="startBtn" type="button" disabled>开始识别</button>
+        </div>
+        <div class="scan-side">
+          <div class="scan-right" id="scanResult"></div>
+          <div class="scan-extra">
+            <div class="recent-box">
+              <h3 class="sub-h">最近识别</h3>
+              <div class="recent" id="recent"></div>
+            </div>
+            <div class="progress-box" id="scanProgress"></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="how">
-      <h2><span class="mini-ball"></span>结果颜色怎么看</h2>
-      <ul class="legend">
-        <li data-verdict="need"><b>绿色 · 需要</b>清单里还缺，留下它</li>
-        <li data-verdict="complete"><b>蓝色 · 已集齐</b>这种卡已经够了</li>
-        <li data-verdict="skip"><b>灰色 · 不需要</b>不在收集清单里</li>
-        <li data-verdict="unknown"><b>黄色 · 认不出</b>摆正、避开反光再试</li>
-      </ul>
-      <p class="how-note">📱 基础版：点一下识别一张，所有识别都在手机上完成。</p>
-      <a class="upsell" href="cloud.html">✨ 增强版支持<b>连续识别</b>、<b>云端二次确认</b>和完整卡牌信息 →</a>
-    </section>
-
-    <details class="debug-wrap">
-      <summary>调试信息</summary>
-      <p id="debug" class="debug">前三名候选和耗时会显示在这里</p>
-    </details>
-  </main>
-
-  <!-- 衍生功能预告页：都还没做，只放预览图和“敬请期待” -->
-  <main id="tab-rank" class="tab-panel teaser" hidden>
-    <section class="teaser-hero">
-      <div class="teaser-icon">🏆</div>
-      <h2>排行榜</h2>
-      <p>和好友、同城卡友比一比，看谁的收藏最多、最快集齐整套卡组。</p>
-      <span class="soon-stamp">敬请期待</span>
-    </section>
-    <section class="teaser-preview" aria-hidden="true">
-      <div class="preview-tabs"><b>本周</b><span>本月</span><span>总榜</span></div>
-      <ol class="rank-list">
-        <li><span class="medal gold">1</span><span class="avatar a1"></span><span class="who">小智同学</span><span class="score">128 张</span></li>
-        <li><span class="medal silver">2</span><span class="avatar a2"></span><span class="who">皮卡丘铁粉</span><span class="score">97 张</span></li>
-        <li><span class="medal bronze">3</span><span class="avatar a3"></span><span class="who">喷火龙收藏家</span><span class="score">85 张</span></li>
-        <li><span class="medal">4</span><span class="avatar a4"></span><span class="who">训练家小霞</span><span class="score">61 张</span></li>
-        <li class="me"><span class="medal">23</span><span class="avatar a5"></span><span class="who">我</span><span class="score">4 张</span></li>
-      </ol>
-    </section>
-    <ul class="teaser-points">
-      <li>🔥 收集榜、集齐速度榜、稀有卡榜</li>
-      <li>👥 加好友，看看他们最近收了什么卡</li>
-      <li>🎁 每周榜单前几名有专属称号</li>
-    </ul>
-  </main>
-
-  <main id="tab-trade" class="tab-panel teaser" hidden>
-    <section class="teaser-hero">
-      <div class="teaser-icon">🔁</div>
-      <h2>卡片交易</h2>
-      <p>多出来的卡挂出去，缺的卡找人换。扫一扫就能上架，不用手动填卡名。</p>
-      <span class="soon-stamp">敬请期待</span>
-    </section>
-    <section class="teaser-preview" aria-hidden="true">
-      <div class="trade-card">
-        <img src="cards/showcase/neo1-9.webp" alt="">
-        <div><b>洛奇亚 · Neo 初代</b><span>想换：烈空坐 VMAX</span><em>距离 2.3 公里</em></div>
+    <!-- 牌库 -->
+    <section id="v-library" class="view" hidden>
+      <div class="sec-head"><i>02</i><h2>牌库</h2>
+        <div class="seg" id="libTabs"><button class="on" data-t="mine" type="button">我的</button><button data-t="cards" type="button">全部卡牌</button></div>
       </div>
-      <div class="trade-card">
-        <img src="cards/showcase/swsh7-215.webp" alt="">
-        <div><b>月亮伊布 VMAX</b><span>想换：金星喷火龙</span><em>距离 5.1 公里</em></div>
+      <div id="libMine">
+        <div class="mine-head" id="mineHead"></div>
+        <div id="decks"></div>
+        <h3 class="sub-h">全部收藏</h3>
+        <div class="grid" id="mineGrid"></div>
       </div>
-      <div class="trade-card">
-        <img src="cards/showcase/neo4-107.webp" alt="">
-        <div><b>闪光喷火龙</b><span>想换：任意初版闪卡</span><em>同城</em></div>
+      <div id="libCards" hidden>
+        <input id="q" class="search" type="search" placeholder="搜索卡名或编号，例如 Lucario、077">
+        <div class="filters" id="filters"></div>
+        <p class="count" id="count"></p>
+        <div class="grid" id="grid"></div>
       </div>
     </section>
-    <ul class="teaser-points">
-      <li>📷 识别完一键上架，自动带上卡名、编号和卡图</li>
-      <li>🤝 按“我缺的 / 我多的”自动配对卡友</li>
-      <li>🛡️ 交易评价和担保，换卡更放心</li>
-    </ul>
-  </main>
 
-  <main id="tab-badge" class="tab-panel teaser" hidden>
-    <section class="teaser-hero">
-      <div class="teaser-icon">🏅</div>
-      <h2>图鉴成就</h2>
-      <p>每识别、收下一张卡都会点亮图鉴，完成挑战拿徽章。</p>
-      <span class="soon-stamp">敬请期待</span>
+    <!-- 敬请期待 -->
+    <section id="v-rank" class="view narrow teaser" hidden>
+      <div class="sec-head"><i>03</i><h2>排行榜</h2><span class="soon">敬请期待</span></div>
+      <p class="lead">和好友、同城卡友比一比，看谁的收藏最多、最快集齐整套卡组。</p>
+      <div class="preview"><ol class="rank">
+        <li><b>1</b>小智同学<span>128 张</span></li><li><b>2</b>皮卡丘铁粉<span>97 张</span></li><li><b>3</b>喷火龙收藏家<span>85 张</span></li><li><b>4</b>训练家小霞<span>61 张</span></li><li class="me"><b>23</b>我<span>4 张</span></li>
+      </ol></div>
     </section>
-    <section class="teaser-preview badges" aria-hidden="true">
-      <div class="badge-item on"><i>📷</i><b>初次识别</b></div>
-      <div class="badge-item on"><i>🃏</i><b>收下第一张</b></div>
-      <div class="badge-item"><i>📚</i><b>集齐一套</b></div>
-      <div class="badge-item"><i>✨</i><b>闪卡猎人</b></div>
-      <div class="badge-item"><i>📅</i><b>连续 7 天</b></div>
-      <div class="badge-item"><i>👑</i><b>图鉴大师</b></div>
+    <section id="v-trade" class="view narrow teaser" hidden>
+      <div class="sec-head"><i>04</i><h2>卡片交易</h2><span class="soon">敬请期待</span></div>
+      <p class="lead">多出来的卡挂出去，缺的卡找人换。扫一扫就能上架，不用手动填卡名。</p>
+      <div class="preview trades">
+        <div><img src="cards/showcase/neo1-9.webp" alt=""><p><b>洛奇亚 · Neo 初代</b>想换：烈空坐 VMAX</p></div>
+        <div><img src="cards/showcase/swsh7-215.webp" alt=""><p><b>月亮伊布 VMAX</b>想换：金星喷火龙</p></div>
+        <div><img src="cards/showcase/neo4-107.webp" alt=""><p><b>闪光喷火龙</b>想换：任意初版闪卡</p></div>
+      </div>
     </section>
-    <ul class="teaser-points">
-      <li>📖 按系列查看图鉴完成度</li>
-      <li>🎯 每日小任务：今天扫 5 张卡</li>
-      <li>🏆 徽章可以展示在排行榜上</li>
-    </ul>
-  </main>
+    <section id="v-badge" class="view narrow teaser" hidden>
+      <div class="sec-head"><i>05</i><h2>图鉴成就</h2><span class="soon">敬请期待</span></div>
+      <p class="lead">每识别、收下一张卡都会点亮图鉴，完成挑战拿徽章。</p>
+      <div class="preview badges"><span class="on">初次识别</span><span class="on">收下第一张</span><span>集齐一套</span><span>闪卡猎人</span><span>连续 7 天</span><span>图鉴大师</span></div>
+    </section>
+  </div>
 
-  <nav class="tabbar" aria-label="功能">
-    <button class="tab on" data-tab="tab-scan" type="button"><i>📷</i><span>识别</span></button>
-    <button class="tab" data-tab="tab-rank" type="button"><i>🏆</i><span>排行榜</span><em>敬请期待</em></button>
-    <button class="tab" data-tab="tab-trade" type="button"><i>🔁</i><span>卡片交易</span><em>敬请期待</em></button>
-    <button class="tab" data-tab="tab-badge" type="button"><i>🏅</i><span>图鉴成就</span><em>敬请期待</em></button>
-  </nav>
+  <!-- 卡牌介绍弹窗 -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-bg"></div>
+    <div class="modal-body" role="dialog" aria-modal="true">
+      <button class="close" type="button" aria-label="关闭">×</button>
+      <div class="m-card"><img id="mImg" alt=""></div>
+      <div class="m-info" id="mInfo"></div>
+    </div>
+  </div>
 
-  <script type="module" src="js/app.js?v=7"></script>
-  <script type="module" src="js/tabs.js?v=8"></script>
+  <meta name="cloud-url" content="https://pokemon-card-cloud.ruagoodsir.workers.dev/recognize">
+  <script type="module" src="js/proposal-dark.js?v=11"></script>
 </body>
 </html>

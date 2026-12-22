@@ -1,9 +1,8 @@
 # 云端识别转发服务（云端增强版用）
 
-网页（`cloud.html`）在本地认不出、或拍照识别没把握时，把拉正后的卡面图发到这里。这个服务加上 API 密钥，
+网页（`index.html` 的扫卡页）在本地认不出、或拍照识别没把握时，把拉正后的卡面图发到这里。这个服务加上 API 密钥，
 转给视觉大模型读出卡名、编号、系列，再返回给网页。**密钥只放在服务端，不会出现在网页里。**
 
-本地版（`index.html`）不用这个服务。
 
 ## 选哪个模型
 
@@ -42,7 +41,7 @@ API_BASE=... API_KEY=... MODEL=... ALLOWED_ORIGINS=https://你的网页域名 PO
 
 ## 接到网页上
 
-把服务地址（末尾加 `/recognize`，Workers 上任意路径都行）填进 `cloud.html` 顶部：
+把服务地址（末尾加 `/recognize`，Workers 上任意路径都行）填进 `index.html` 里的 `<meta name="cloud-url">`：
 
 ```html
 <meta name="cloud-url" content="https://pokemon-card-cloud.xxx.workers.dev/recognize">

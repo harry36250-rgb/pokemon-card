@@ -1,4 +1,4 @@
-// 改版提案页：开场精灵球动画、卡牌墙主页、卡牌介绍（原文 / 中文）、牌库筛选和示例阵容。
+// CARD SCANNER 主页面：开场精灵球动画、卡牌墙主页、卡牌介绍（原文 / 中文）、牌库筛选和示例阵容。
 // 卡牌资料来自 TCGdex（data/cards-detail.json），中文为非官方翻译（data/cards-zh.json）。
 
 const $ = (id) => document.getElementById(id);
@@ -94,7 +94,7 @@ async function enter(fast) {
 intro.addEventListener('click', () => enter(false));
 if (SKIP) enter(true);
 else
-  import('./ball3d.js?v=8')
+  import('./ball3d.js?v=11')
     .then((m) => {
       ball = m.createBall($('ballCanvas'), { theme: BALL_THEME });
       if (/[?&]test/.test(location.search)) Object.assign(window, { __ball: ball, __fly: () => flyCards(ball.screenPos()) }); // 自动化测试逐帧检查用
@@ -505,10 +505,21 @@ try {
   COL = null;
 }
 if (!COL) {
-  // 第一次打开：用示例卡组里“已有”的数量做起点
   COL = {};
-  const deck = await fetch('data/deck.json').then((r) => r.json()).catch(() => ({ cards: [] }));
-  for (const c of deck.cards) if (c.have) COL[c.id] = c.have;
+  let old = null;
+  try {
+    old = JSON.parse(localStorage.getItem('pokemon-demo-deck-v1'))?.have; // 旧版（基础版 / 增强版）记下的已有张数
+  } catch {
+    old = null;
+  }
+  if (old && Object.keys(old).length) {
+    for (const [id, n] of Object.entries(old)) if (n > 0) COL[id] = n;
+  } else {
+    // 第一次打开：用示例卡组里“已有”的数量做起点
+    const deck = await fetch('data/deck.json').then((r) => r.json()).catch(() => ({ cards: [] }));
+    for (const c of deck.cards) if (c.have) COL[c.id] = c.have;
+  }
+  localStorage.setItem(KEY, JSON.stringify(COL));
 }
 const saveCol = () => localStorage.setItem(KEY, JSON.stringify(COL));
 function owned(id) {
