@@ -6,33 +6,22 @@
 <meta name="theme-color" content="#000000">
 <title>改版提案 · 暗金风格</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/proposal-dark.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/proposal-dark.css?v=3">
 </head>
 <body>
   <!-- ============ 开场：黑金精灵球硬币 ============ -->
   <div id="intro" role="button" aria-label="点击精灵球进入">
-    <button class="skip" type="button">跳过</button>
-    <div class="brand"><b>卡牌识别小助手</b><small class="latin">CARD · SCANNER</small></div>
-    <div class="coinwrap">
-      <div class="coin" id="coin">
-        <div class="face back"></div>
-        <div class="edge"></div>
-        <div class="face front">
-          <div class="half top"></div>
-          <div class="half bot"></div>
-        </div>
-      </div>
-      <div class="glow"></div>
-    </div>
+    <canvas id="ballCanvas"></canvas>
+    <div class="brand"><span class="wm">CARD SCANNER</span></div>
     <p class="hint">点击精灵球进入</p>
+    <div class="flash"></div>
   </div>
 
   <!-- ============ 左侧菜单（手机上是抽屉） ============ -->
   <aside id="side" class="side">
-    <a class="side-logo" href="#home" data-go="home"><span class="mini-coin"></span><span><b>卡牌识别小助手</b><small class="latin">CARD · SCANNER</small></span></a>
+    <a class="side-logo" href="#home" data-go="home"><span class="mini-coin"></span><span class="wm">CARD SCANNER</span></a>
     <nav class="side-nav">
-      <a href="#home" data-go="home"><i>00</i>主页 · 卡牌墙</a>
       <a href="#scan" data-go="scan"><i>01</i>扫卡识别</a>
       <a href="#library" data-go="library"><i>02</i>牌库</a>
       <a href="#rank" data-go="rank"><i>03</i>排行榜<em>敬请期待</em></a>
@@ -45,8 +34,8 @@
 
   <header class="topbar">
     <button id="menuBtn" class="menu latin" type="button" aria-label="打开菜单"><span></span>菜单</button>
-    <a class="wordmark" href="#home" data-go="home"><b>卡牌识别小助手</b><small class="latin">CARD · SCANNER</small></a>
-    <a class="pill-outline" href="cloud.html">真实识别</a>
+    <a class="wordmark" href="#home" data-go="home"><span class="wm">CARD SCANNER</span></a>
+    <span class="topbar-gap"></span>
   </header>
 
   <div class="app" id="app">
@@ -61,36 +50,39 @@
     </section>
 
     <!-- 扫卡识别 -->
-    <section id="v-scan" class="view narrow" hidden>
+    <section id="v-scan" class="view scanview" hidden>
       <div class="sec-head"><i>01</i><h2>扫卡识别</h2></div>
-      <div class="scope">
-        <img class="card" src="cards/me01-077.webp" alt="">
-        <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
-        <i class="scanline"></i>
-        <div class="status">已识别 · 云端已确认</div>
+      <div class="scan-grid">
+        <div class="scan-left">
+          <div class="scope" id="scope">
+            <video id="video" playsinline muted></video>
+            <div class="guide" id="guide" data-state="idle"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><i class="scanline"></i></div>
+            <div class="status" id="status">准备中…</div>
+          </div>
+          <button class="btn-gold" id="startBtn" type="button" disabled>开始识别</button>
+        </div>
+        <div class="scan-right" id="scanResult">
+          <div class="scan-empty"><span class="mini-coin big"></span><p>把卡牌放进金框里<br>识别到的卡会在这里显示完整介绍</p></div>
+        </div>
       </div>
-      <div class="result">
-        <img src="cards/me01-077.webp" alt="">
-        <div><span class="tag">需要 · 请保留</span><h3>Mega Lucario ex</h3><p>Mega Evolution · No.077 · 已有 0 / 2</p></div>
-      </div>
-      <a class="btn-gold" href="cloud.html">打开真实识别（增强版）</a>
-      <p class="note">上面是新界面的样子；真正的识别功能在「增强版」里，改版确定后再换上新外观。</p>
     </section>
 
     <!-- 牌库 -->
     <section id="v-library" class="view" hidden>
       <div class="sec-head"><i>02</i><h2>牌库</h2>
-        <div class="seg" id="libTabs"><button class="on" data-t="cards" type="button">全部卡牌</button><button data-t="decks" type="button">阵容搭配</button></div>
+        <div class="seg" id="libTabs"><button class="on" data-t="mine" type="button">我的</button><button data-t="cards" type="button">全部卡牌</button></div>
       </div>
-      <div id="libCards">
+      <div id="libMine">
+        <div class="mine-head" id="mineHead"></div>
+        <div id="decks"></div>
+        <h3 class="sub-h">全部收藏</h3>
+        <div class="grid" id="mineGrid"></div>
+      </div>
+      <div id="libCards" hidden>
         <input id="q" class="search" type="search" placeholder="搜索卡名或编号，例如 Lucario、077">
         <div class="filters" id="filters"></div>
         <p class="count" id="count"></p>
         <div class="grid" id="grid"></div>
-      </div>
-      <div id="libDecks" hidden>
-        <p class="note left">以下是用本卡库里的卡组成的<b>示例阵容核心</b>，演示用，不是比赛推荐。按标准规则：一副卡组 60 张，同名卡最多 4 张（基本能量不限），能量卡另外准备。</p>
-        <div id="decks"></div>
       </div>
     </section>
 
@@ -128,6 +120,7 @@
     </div>
   </div>
 
-  <script type="module" src="js/proposal-dark.js?v=2"></script>
+  <meta name="cloud-url" content="https://pokemon-card-cloud.ruagoodsir.workers.dev/recognize">
+  <script type="module" src="js/proposal-dark.js?v=3"></script>
 </body>
 </html>

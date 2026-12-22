@@ -9,73 +9,39 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-/* ---------------- 开场：黑金精灵球硬币 ---------------- */
-const BALL = `<svg viewBox="0 0 200 200" aria-hidden="true">
-  <defs>
-    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".3" stop-color="#d9b46a"/><stop offset=".55" stop-color="#7a5a20"/><stop offset=".8" stop-color="#e9cd86"/><stop offset="1" stop-color="#9c7530"/></linearGradient>
-    <radialGradient id="bk" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#3b3427"/><stop offset=".45" stop-color="#14110c"/><stop offset="1" stop-color="#000"/></radialGradient>
-    <linearGradient id="tp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2318"/><stop offset="1" stop-color="#0b0906"/></linearGradient>
-  </defs>
-  <circle cx="100" cy="100" r="97" fill="url(#bk)"/>
-  <path d="M5 100a95 95 0 0 1 190 0z" fill="url(#tp)"/>
-  <circle cx="100" cy="100" r="95" fill="none" stroke="url(#gd)" stroke-width="5"/>
-  <circle cx="100" cy="100" r="86" fill="none" stroke="url(#gd)" stroke-width="1.2" stroke-dasharray="1.5 4.5" opacity=".9"/>
-  <path d="M22 72a82 82 0 0 1 52-50" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round" opacity=".35"/>
-  <rect x="4" y="94" width="192" height="12" fill="#050403" stroke="url(#gd)" stroke-width="2.5"/>
-  <circle cx="100" cy="100" r="30" fill="#050403" stroke="url(#gd)" stroke-width="5"/>
-  <circle cx="100" cy="100" r="17" fill="url(#bk)" stroke="url(#gd)" stroke-width="3"/>
-  <circle cx="94" cy="94" r="4" fill="#fff6d6" opacity=".5"/>
-</svg>`;
-
+/* ---------------- 开场：3D 金色精灵球 ---------------- */
 const intro = $('intro');
-for (const n of intro.querySelectorAll('.half, .face.back')) n.innerHTML = BALL;
-const edge = intro.querySelector('.edge');
-for (let z = -8; z <= 8; z += 1) {
-  const i = el('i');
-  i.style.transform = `translateZ(${z}px)`;
-  edge.appendChild(i);
-}
-function sparks() {
-  const wrap = intro.querySelector('.coinwrap');
-  for (let i = 0; i < 26; i++) {
-    const s = el('i', 'spark');
-    wrap.appendChild(s);
-    const a = (i / 26) * Math.PI * 2;
-    const d = 140 + Math.random() * 200;
-    s.animate(
-      [{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) scale(.2)`, opacity: 0 }],
-      { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' },
-    );
-  }
-}
-function enter(fast) {
-  if (intro.classList.contains('open') || intro.classList.contains('shake')) return;
-  if (fast) {
-    intro.classList.add('open', 'done');
-    document.body.classList.add('entering');
-    return setTimeout(() => intro.remove(), 500);
-  }
-  intro.classList.add('shake'); // 先抖一下，再裂开
-  setTimeout(() => {
-    intro.classList.remove('shake');
-    intro.classList.add('open');
-    sparks();
-  }, 220);
+let ball = null;
+let entering = false;
+function finishIntro() {
+  intro.classList.add('flashing');
   setTimeout(() => {
     document.body.classList.add('entering');
     intro.classList.add('done');
-  }, 1150);
-  setTimeout(() => intro.remove(), 1800);
+  }, 260);
+  setTimeout(() => {
+    ball?.dispose();
+    intro.remove();
+  }, 1000);
+}
+async function enter(fast) {
+  if (entering) return;
+  entering = true;
+  intro.classList.add('open');
+  if (fast || !ball) return finishIntro();
+  await ball.open(); // 按钮亮起 → 上半球掀开 → 镜头冲进球里
+  finishIntro();
 }
 intro.addEventListener('click', () => enter(false));
-intro.querySelector('.skip').addEventListener('click', (e) => {
-  e.stopPropagation();
-  enter(true);
-});
 if (/skip/.test(location.search)) enter(true);
+else
+  import('./ball3d.js')
+    .then((m) => (ball = m.createBall($('ballCanvas'))))
+    .catch((err) => console.warn('3D 精灵球加载失败', err));
 
 /* ---------------- 菜单和页面切换 ---------------- */
 const VIEWS = ['home', 'scan', 'library', 'rank', 'trade', 'badge'];
+let onView = () => {};
 const side = $('side');
 const scrim = $('scrim');
 function menu(open) {
@@ -90,6 +56,7 @@ function go(view) {
   for (const a of side.querySelectorAll('[data-go]')) a.classList.toggle('on', a.dataset.go === view && a.closest('.side-nav'));
   menu(false);
   scrollTo(0, 0);
+  onView(view);
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-go]');
@@ -98,7 +65,6 @@ document.addEventListener('click', (e) => {
   history.replaceState(null, '', '#' + a.dataset.go);
   go(a.dataset.go);
 });
-go(location.hash.slice(1));
 
 /* ---------------- 词汇 ---------------- */
 const TYPE_ZH = { Grass: '草', Fire: '火', Water: '水', Lightning: '雷', Psychic: '超', Fighting: '斗', Darkness: '恶', Metal: '钢', Dragon: '龙', Colorless: '无', Fairy: '妖' };
@@ -264,10 +230,9 @@ let lang = 'orig';
 let openId = null;
 const modal = $('modal');
 
-function renderInfo(c) {
+function renderInfo(c, info = $('mInfo'), extra) {
   const z = ZH[c.id] || {};
   const zh = lang === 'zh';
-  const info = $('mInfo');
   info.textContent = '';
 
   const top = el('div', 'mi-top');
@@ -282,6 +247,11 @@ function renderInfo(c) {
 
   const h = el('h2', '', zh ? z.name || c.name : c.name);
   info.appendChild(h);
+  const decks = decksOf(c.id);
+  const own = el('div', 'in-decks');
+  own.appendChild(el('span', '', owned(c.id) ? `已收集 ×${owned(c.id)}` : '尚未收集'));
+  for (const d of decks) own.appendChild(el('span', '', `${d.short} · 需要 ${d.need}`));
+  info.appendChild(own);
   const sub = el('p', 'sub');
   sub.textContent = zh ? c.name : '';
   if (c.hp) sub.append(sub.textContent ? ' · ' : '', Object.assign(el('span', 'hp'), { textContent: `HP ${c.hp}` }));
@@ -338,10 +308,11 @@ function renderInfo(c) {
   tr.type = 'button';
   tr.addEventListener('click', () => {
     lang = zh ? 'orig' : 'zh';
-    renderInfo(c);
+    renderInfo(c, info, extra);
   });
   info.appendChild(tr);
-  if (zh) info.appendChild(el('p', 'tr-note', '宝可梦名称按官方简体中文译名；招式和效果为 Claude 翻译，非官方译文。'));
+  if (zh) info.appendChild(el('p', 'tr-note', z.official ? '中文取自宝可梦官方中文卡牌资料（繁体转简体）。' : '这张卡暂未找到官方中文资料，中文为参考译文，未经官方核对。'));
+  extra?.(info);
 }
 
 function openCard(id, fromImg) {
@@ -463,60 +434,214 @@ function renderGrid() {
 $('q').addEventListener('input', renderGrid);
 renderGrid();
 
-/* ---------------- 牌库：示例阵容 ---------------- */
+/* ---------------- 收藏：localStorage 记住已收集的卡 ---------------- */
+const KEY = 'cardscanner.collection.v1';
+let COL = {};
+try {
+  COL = JSON.parse(localStorage.getItem(KEY)) || null;
+} catch {
+  COL = null;
+}
+if (!COL) {
+  // 第一次打开：用示例卡组里“已有”的数量做起点
+  COL = {};
+  const deck = await fetch('data/deck.json').then((r) => r.json()).catch(() => ({ cards: [] }));
+  for (const c of deck.cards) if (c.have) COL[c.id] = c.have;
+}
+const saveCol = () => localStorage.setItem(KEY, JSON.stringify(COL));
+function owned(id) {
+  return COL[id] || 0;
+}
+function addOwned(id) {
+  COL[id] = owned(id) + 1;
+  saveCol();
+  renderMine();
+}
+
+/* ---------------- 阵容（牌组）：只用卡库里有的卡，同名最多 4 张 ---------------- */
 const DECKS = [
   {
     title: '超级路卡利欧 ex · 格斗速攻',
-    idea: '利欧路进化成超级路卡利欧 ex，用「波导刺拳」把弃牌区的斗能量贴到备战区，再用「超级勇气」打出 270 伤害；格斗锣找能量和宝可梦，高级力量专家让斗属性招式再加 30。',
+    short: '路卡利欧阵容',
+    idea: '利欧路进化成超级路卡利欧 ex，用「波动突刺」把弃牌区的斗能量附到备战宝可梦身上，再用「超级勇气」打出 270 伤害；战斗锣找斗属性宝可梦和能量，力量蛋白饮让斗属性招式再加 30。',
     cards: [['me01-076', 4], ['me01-077', 3], ['me01-072', 2], ['me01-073', 2], ['me01-075', 2], ['me01-074', 2], ['me01-116', 4], ['me01-124', 3], ['me01-119', 4], ['me01-114', 2], ['me01-131', 4], ['me01-121', 2]],
     energy: ['基本斗能量', 12],
   },
   {
     title: '超级沙奈朵 ex · 超能控场',
-    idea: '拉鲁拉丝 → 奇鲁莉安 → 超级沙奈朵 ex，神奇糖果可以跳过 1 阶直接进化；友好宝芬快速铺场，神秘花园帮超属性卡组补手牌。',
+    short: '沙奈朵阵容',
+    idea: '拉鲁拉丝 → 奇鲁莉安 → 超级沙奈朵 ex，神奇糖果可以跳过 1 阶直接进化；好友宝芬快速铺场，神秘花园帮超属性卡组补手牌。',
     cards: [['me01-058', 4], ['me01-059', 3], ['me01-060', 3], ['me01-125', 3], ['me01-122', 2], ['me01-119', 4], ['me01-131', 4], ['me01-167', 3], ['me01-173', 2], ['me01-114', 2]],
     energy: ['基本超能量', 10],
   },
   {
     title: '超级阿勃梭鲁 ex · 恶属性干扰',
-    idea: '超级阿勃梭鲁 ex 是基础宝可梦，上场就能打；配合花岩怪和危险遗迹，让对手铺场时掉血，再用「终焉时刻」收掉正好 6 个伤害指示物的宝可梦。',
+    short: '阿勃梭鲁阵容',
+    idea: '超级阿勃梭鲁 ex 是基础宝可梦，上场就能打；配合花岩怪和险恶废墟，让对手铺场时掉血，再用「死亡终局」收掉身上正好 6 个伤害指示物的宝可梦。',
     cards: [['me01-086', 3], ['me01-087', 2], ['me01-127', 2], ['me01-119', 4], ['me01-114', 2], ['me01-131', 4], ['me01-130', 2], ['me01-123', 2]],
     energy: ['基本恶能量', 10],
   },
 ];
 for (const d of DECKS) {
-  // 校验：同名卡最多 4 张
   const perName = {};
   for (const [id, n] of d.cards) perName[byId.get(id).name] = (perName[byId.get(id).name] || 0) + n;
   console.assert(Object.values(perName).every((n) => n <= 4), d.title);
-  const box = el('div', 'deck');
-  box.append(el('h3', '', d.title), el('p', '', d.idea));
-  const list = el('div', 'deck-list');
-  for (const [id, n] of d.cards) {
-    const c = byId.get(id);
-    const row = el('div', 'dl');
+}
+function decksOf(id) {
+  return DECKS.filter((d) => d.cards.some(([x]) => x === id)).map((d) => ({ short: d.short, need: d.cards.find(([x]) => x === id)[1] }));
+}
+
+/* ---------------- 牌库 · 我的 ---------------- */
+const cname = (c) => (lang === 'zh' ? ZH[c.id]?.name || c.name : c.name);
+function renderMine() {
+  const have = CARDS.filter((c) => owned(c.id)).length;
+  const head = $('mineHead');
+  head.textContent = '';
+  const stat = (n, label) => {
+    const d = el('div');
+    d.append(el('b', '', String(n)), el('span', '', label));
+    head.appendChild(d);
+  };
+  stat(`${have}/${CARDS.length}`, '已收集种类');
+  stat(Object.values(COL).reduce((a, b) => a + b, 0), '收藏总张数');
+  const done = DECKS.filter((d) => d.cards.every(([id, n]) => owned(id) >= n)).length;
+  stat(`${done}/${DECKS.length}`, '已集齐阵容');
+
+  const box = $('decks');
+  box.textContent = '';
+  for (const d of DECKS) {
+    const need = d.cards.reduce((s, [, n]) => s + n, 0);
+    const got = d.cards.reduce((s, [id, n]) => s + Math.min(owned(id), n), 0);
+    const card = el('div', 'deck');
+    card.append(el('h3', '', d.title), el('p', '', d.idea));
+    const prog = el('div', 'prog');
+    const bar = el('i');
+    bar.style.width = (got / need) * 100 + '%';
+    prog.appendChild(bar);
+    card.append(el('p', 'deck-total', `已有 ${got} / ${need} 张（不含基本能量）`), prog);
+    const list = el('div', 'deck-list');
+    for (const [id, n] of d.cards) {
+      const c = byId.get(id);
+      const h = Math.min(owned(id), n);
+      const row = el('div', 'dl ' + (h >= n ? 'have' : 'missing'));
+      const img = el('img');
+      img.src = c.image;
+      img.alt = c.name;
+      img.loading = 'lazy';
+      const sp = el('span');
+      sp.append(el('b', '', `×${n} `), cname(c));
+      row.append(img, sp, el('em', '', h >= n ? '已齐' : `缺 ${n - h}`));
+      row.addEventListener('click', () => openCard(id, img));
+      list.appendChild(row);
+    }
+    const en = el('div', 'dl energy');
+    en.append(el('b', '', `×${d.energy[1]} `), `${d.energy[0]}（不在卡库）`);
+    list.appendChild(en);
+    card.appendChild(list);
+    box.appendChild(card);
+  }
+
+  const grid = $('mineGrid');
+  grid.textContent = '';
+  for (const c of CARDS) {
+    const n = owned(c.id);
+    const t = el('div', 'gtile' + (n ? '' : ' missing'));
     const img = el('img');
     img.src = c.image;
     img.alt = c.name;
     img.loading = 'lazy';
-    const s = el('span');
-    s.append(el('b', '', `×${n} `), c.name);
-    row.append(img, s);
-    row.addEventListener('click', () => openCard(id, img));
-    list.appendChild(row);
+    const p = el('p');
+    p.append(el('b', '', cname(c)), el('span', '', `No.${c.number}`));
+    t.append(img, p);
+    if (n) t.appendChild(el('span', 'own', '×' + n));
+    t.addEventListener('click', () => openCard(c.id, img));
+    grid.appendChild(t);
   }
-  const en = el('div', 'dl energy');
-  en.append(el('b', '', `×${d.energy[1]} `), `${d.energy[0]}（不在卡库）`);
-  list.appendChild(en);
-  box.appendChild(list);
-  const total = d.cards.reduce((s, [, n]) => s + n, 0) + d.energy[1];
-  box.appendChild(el('p', 'deck-total', `已列出 ${total} 张，剩下 ${60 - total} 张可按喜好补充训练家卡，凑满 60 张。`));
-  $('decks').appendChild(box);
 }
+renderMine();
 $('libTabs').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   for (const x of $('libTabs').children) x.classList.toggle('on', x === b);
+  $('libMine').hidden = b.dataset.t !== 'mine';
   $('libCards').hidden = b.dataset.t !== 'cards';
-  $('libDecks').hidden = b.dataset.t !== 'decks';
 });
+
+/* ---------------- 扫卡识别 ---------------- */
+const scanBox = $('scanResult');
+function scanMsg(title, text) {
+  scanBox.textContent = '';
+  const d = el('div', 'miss-box');
+  const w = el('div');
+  w.append(el('b', '', title), el('p', '', text));
+  d.appendChild(w);
+  scanBox.appendChild(d);
+}
+function scanIdle() {
+  scanBox.textContent = '';
+  const d = el('div', 'scan-empty');
+  const w = el('div');
+  w.append(el('span', 'mini-coin big'), el('p', '', '把卡牌放进金框里，识别到的卡会在这里显示完整介绍'));
+  d.appendChild(w);
+  scanBox.appendChild(d);
+}
+let checkLine = null;
+function showScan(hit) {
+  checkLine = null;
+  if (!hit) return scanIdle();
+  if (hit === 'unknown') return scanMsg('未识别到卡牌', '请把卡牌摆正、放满金框，避开反光后再试。');
+  if (hit.outside) {
+    const o = hit.outside;
+    const name = o.name_en && o.name && o.name_en !== o.name ? `${o.name}（${o.name_en}）` : o.name_en || o.name || '未知卡牌';
+    return scanMsg(name, `识别出来了，但这张卡不在当前卡牌库（超级进化 ME01）里。${o.set_name || o.set_code ? '系列：' + (o.set_name || o.set_code) : ''}`);
+  }
+  const c = byId.get(hit.card.id);
+  scanBox.textContent = '';
+  const wrap = el('div', 'scan-card');
+  const img = el('img');
+  img.src = c.image;
+  img.alt = c.name;
+  img.addEventListener('click', () => openCard(c.id, img));
+  const info = el('div', 'm-info');
+  const ds = decksOf(c.id);
+  const lacking = ds.filter((d) => owned(c.id) < d.need);
+  const v = el('span', 'verdict ' + (!ds.length ? 'skip' : lacking.length ? '' : 'complete'), !ds.length ? '不在阵容里，可以收藏' : lacking.length ? '阵容需要，建议保留' : '阵容已集齐');
+  checkLine = el('p', 'check', hit.cloud ? '云端识别' : '本地识别');
+  info.append(v, checkLine);
+  wrap.append(img, info);
+  scanBox.appendChild(wrap);
+  renderInfo(c, info, (box) => {
+    box.prepend(v, checkLine);
+    const btn = el('button', 'collect', '收进「我的」');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      addOwned(c.id);
+      btn.textContent = `已收藏（共 ${owned(c.id)} 张）`;
+      btn.disabled = true;
+    });
+    box.appendChild(btn);
+  });
+}
+scanIdle();
+let scanner = null;
+onView = async (view) => {
+  if (view !== 'scan') return scanner?.scanning && scanner.stop('已暂停');
+  if (!scanner) {
+    const m = await import('./scan-dark.js');
+    scanner = m.createScanner({
+      video: $('video'),
+      guide: $('guide'),
+      status: $('status'),
+      button: $('startBtn'),
+      onResult: showScan,
+      onCheck: (text, tone) => {
+        if (checkLine) {
+          checkLine.textContent = text;
+          checkLine.dataset.tone = tone;
+        }
+      },
+    });
+  }
+  scanner.prepare();
+};
+go(location.hash.slice(1));
