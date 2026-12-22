@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>改版提案 · 暗金风格（效果图，不能识别）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#d9b46a; --gold2:#f3dca0; --ink:#0a0907; --glass:rgba(24,20,14,.72); --line:rgba(217,180,106,.45); --cream:#efe4c8; --muted:#a8997a; --need:#7fd18b; }
+  * { box-sizing:border-box; }
+  html { background:#000; } body { background:transparent; } html,body { margin:0; color:var(--cream); font-family:"Noto Serif SC","Songti SC",serif; }
+  body { padding-bottom:84px; overflow-x:hidden; }
+  .latin { font-family:Marcellus, "Noto Serif SC", serif; letter-spacing:.18em; }
+
+  /* 背景：卡墙 + 暗角 + 暖光（参考站的“卡牌墙”和吊灯暖光） */
+  .wall { position:fixed; inset:-10% -10%; z-index:-2; display:grid; grid-template-columns:repeat(8,1fr); gap:14px; transform:rotate(-6deg) scale(1.1); opacity:.55; }
+  .wall img { width:100%; border-radius:6px; border:1px solid var(--line); filter:saturate(.7) brightness(.8); }
+  .vignette { position:fixed; inset:0; z-index:-1; background:
+      radial-gradient(ellipse 60% 45% at 50% 30%, rgba(255,190,90,.16), transparent 70%),
+      radial-gradient(ellipse 90% 80% at 50% 45%, rgba(0,0,0,.35) 20%, #000 95%); }
+
+  header { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:16px 20px; background:linear-gradient(#000 40%, transparent); }
+  header .menu { font-size:12px; color:var(--gold2); }
+  .wordmark { text-align:center; line-height:1.1; }
+  .wordmark b { display:block; font-weight:900; font-size:19px; letter-spacing:.12em; color:var(--gold2); text-shadow:0 0 12px rgba(217,180,106,.35); }
+  .wordmark small { font-size:8px; color:var(--gold); }
+  .pill-outline { font-size:12px; color:var(--gold2); border:1px solid var(--line); padding:7px 12px; border-radius:6px; background:rgba(0,0,0,.4); }
+
+  main { max-width:520px; margin:0 auto; padding:0 16px; display:grid; gap:16px; }
+
+  /* 主视觉：金色精灵球硬币（自己画的线稿） */
+  .hero { text-align:center; padding:6px 0 0; }
+  .coin { width:132px; height:132px; margin:0 auto; animation:spin 9s ease-in-out infinite; filter:drop-shadow(0 0 18px rgba(217,180,106,.35)); }
+  @keyframes spin { 0%,100% { transform:perspective(400px) rotateY(-18deg); } 50% { transform:perspective(400px) rotateY(18deg); } }
+  .hero h1 { margin:10px 0 4px; font-size:28px; font-weight:900; letter-spacing:.08em; color:var(--gold2); }
+  .hero p { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+
+  /* 取景框：暗色玻璃 + 金色角标 */
+  .scope { position:relative; aspect-ratio:3/4; border-radius:14px; background:radial-gradient(ellipse at 50% 40%, #2a2216, #0b0a08 75%); border:1px solid var(--line); overflow:hidden; box-shadow:0 0 0 1px #000, 0 20px 60px rgba(0,0,0,.8), inset 0 0 60px rgba(0,0,0,.8); }
+  .scope img.card { position:absolute; left:50%; top:46%; width:52%; transform:translate(-50%,-50%) rotate(-3deg); border-radius:10px; box-shadow:0 0 40px rgba(255,200,110,.35); }
+  .corner { position:absolute; width:34px; height:34px; border:2px solid var(--gold2); }
+  .c1 { left:16%; top:12%; border-right:0; border-bottom:0; } .c2 { right:16%; top:12%; border-left:0; border-bottom:0; }
+  .c3 { left:16%; bottom:20%; border-right:0; border-top:0; } .c4 { right:16%; bottom:20%; border-left:0; border-top:0; }
+  .scanline { position:absolute; left:16%; right:16%; height:2px; top:12%; background:linear-gradient(90deg,transparent,var(--gold2),transparent); animation:scan 2.6s ease-in-out infinite; opacity:.8; }
+  @keyframes scan { 50% { top:79%; } }
+  .scope .status { position:absolute; left:12px; right:12px; bottom:12px; text-align:center; font-size:13px; padding:9px; border-radius:8px; background:rgba(0,0,0,.6); border:1px solid var(--line); color:var(--gold2); }
+
+  /* 结果：像参考站的玻璃数据卡 */
+  .result { display:flex; gap:14px; align-items:center; padding:14px; border-radius:12px; background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(8px); }
+  .result img { width:64px; border-radius:6px; border:1px solid var(--line); }
+  .tag { display:inline-block; font-size:12px; padding:2px 10px; border-radius:999px; color:#0b0a08; background:var(--need); font-weight:900; }
+  .result h3 { margin:6px 0 2px; font-size:18px; color:var(--cream); }
+  .result p { margin:0; font-size:12px; color:var(--muted); }
+
+  .btn-gold { display:block; width:100%; padding:15px; border:0; border-radius:999px; font:inherit; font-weight:900; font-size:16px; letter-spacing:.2em; color:#1a1407; background:linear-gradient(180deg,#f3dca0,#c9a253); box-shadow:0 0 24px rgba(217,180,106,.35); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btn-line { padding:12px; border-radius:999px; border:1px solid var(--line); background:rgba(0,0,0,.5); color:var(--gold2); font:inherit; font-size:14px; }
+
+  /* 数据卡一排（参考站 140,000+ / 10 / 2 …） */
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stat { text-align:center; padding:12px 6px; border-radius:12px; background:var(--glass); border:1px solid var(--line); }
+  .stat b { display:block; font-family:Marcellus,serif; font-size:24px; color:var(--gold2); }
+  .stat span { font-size:11px; color:var(--muted); }
+
+  /* 编号章节（参考站 01 02 03…） */
+  .chapters { border-top:1px solid var(--line); }
+  .chapters li { list-style:none; display:flex; gap:14px; padding:13px 2px; border-bottom:1px solid rgba(217,180,106,.2); font-size:14px; }
+  .chapters i { font-style:normal; color:var(--gold); font-family:Marcellus,serif; }
+  .chapters ul { margin:0; padding:0; }
+
+  nav { position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:space-around; padding:10px 6px calc(10px + env(safe-area-inset-bottom)); background:rgba(0,0,0,.88); border-top:1px solid var(--line); backdrop-filter:blur(10px); }
+  nav a { flex:1; text-align:center; font-size:11px; color:var(--muted); text-decoration:none; }
+  nav a svg { display:block; margin:0 auto 4px; width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.6; }
+  nav a.on { color:var(--gold2); }
+  .note { text-align:center; font-size:11px; color:var(--muted); padding:8px 0 4px; }
+</style>
+</head>
+<body>
+  <div class="wall" aria-hidden="true">
+    <img src="cards/showcase/base1-4.webp" alt=""><img src="cards/showcase/swsh7-215.webp" alt=""><img src="cards/showcase/neo1-9.webp" alt=""><img src="cards/showcase/ex15-100.webp" alt=""><img src="cards/showcase/neo4-107.webp" alt=""><img src="cards/showcase/swsh7-218.webp" alt=""><img src="cards/showcase/ex8-107.webp" alt=""><img src="cards/showcase/ecard3-146.webp" alt="">
+    <img src="cards/me01-077.webp" alt=""><img src="cards/me01-119.webp" alt=""><img src="cards/me01-133.webp" alt=""><img src="cards/me01-161.webp" alt=""><img src="cards/me01-178.webp" alt=""><img src="cards/me01-184.webp" alt=""><img src="cards/me01-104.webp" alt=""><img src="cards/me01-188.webp" alt="">
+    <img src="cards/showcase/ex8-107.webp" alt=""><img src="cards/showcase/neo4-107.webp" alt=""><img src="cards/me01-180.webp" alt=""><img src="cards/showcase/base1-4.webp" alt=""><img src="cards/me01-185.webp" alt=""><img src="cards/showcase/swsh7-215.webp" alt=""><img src="cards/me01-170.webp" alt=""><img src="cards/showcase/neo1-9.webp" alt="">
+    <img src="cards/me01-120.webp" alt=""><img src="cards/showcase/ecard3-146.webp" alt=""><img src="cards/me01-169.webp" alt=""><img src="cards/showcase/swsh7-218.webp" alt=""><img src="cards/me01-145.webp" alt=""><img src="cards/showcase/ex15-100.webp" alt=""><img src="cards/me01-094.webp" alt=""><img src="cards/me01-001.webp" alt="">
+  </div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header>
+    <span class="menu latin">菜单</span>
+    <div class="wordmark"><b>卡牌识别小助手</b><small class="latin">CARD · SCANNER</small></div>
+    <span class="pill-outline">增强版</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <svg class="coin" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".5" stop-color="#b8903f"/><stop offset="1" stop-color="#f0d590"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="56" fill="#0f0d09" stroke="url(#g)" stroke-width="3"/>
+        <circle cx="60" cy="60" r="49" fill="none" stroke="url(#g)" stroke-width="1" stroke-dasharray="2 4"/>
+        <path d="M22 60a38 38 0 0 1 76 0z" fill="rgba(217,180,106,.22)" stroke="url(#g)" stroke-width="3"/>
+        <path d="M20 60h28M72 60h28" stroke="url(#g)" stroke-width="4"/>
+        <path d="M98 60a38 38 0 0 1-76 0" fill="none" stroke="url(#g)" stroke-width="3"/>
+        <circle cx="60" cy="60" r="12" fill="#0f0d09" stroke="url(#g)" stroke-width="3"/>
+        <circle cx="60" cy="60" r="5" fill="url(#g)"/>
+      </svg>
+      <h1>扫一扫，认出你的卡</h1>
+      <p>把卡牌放进金框，几秒内告诉你：要不要留。</p>
+    </section>
+
+    <section class="scope">
+      <img class="card" src="cards/me01-077.webp" alt="">
+      <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+      <i class="scanline"></i>
+      <div class="status">已识别 · 云端已确认</div>
+    </section>
+
+    <section class="result">
+      <img src="cards/me01-077.webp" alt="">
+      <div>
+        <span class="tag">需要 · 请保留</span>
+        <h3>超级路卡利欧 ex</h3>
+        <p>Mega Evolution · No.077 · 已有 0 / 2</p>
+      </div>
+    </section>
+
+    <button class="btn-gold" type="button">开始识别</button>
+    <div class="row"><button class="btn-line" type="button">切换摄像头</button><button class="btn-line" type="button">拍照 / 选图</button></div>
+
+    <section class="stats">
+      <div class="stat"><b>189</b><span>卡牌库</span></div>
+      <div class="stat"><b>4/11</b><span>已收集</span></div>
+      <div class="stat"><b>2.4s</b><span>平均识别</span></div>
+    </section>
+
+    <section class="chapters"><ul>
+      <li><i>01</i>我要收集的卡</li>
+      <li><i>02</i>结果颜色怎么看</li>
+      <li><i>03</i>排行榜 · 敬请期待</li>
+      <li><i>04</i>卡片交易 · 敬请期待</li>
+    </ul></section>
+    <p class="note">这是改版效果图，只用来看样子，不能识别。</p>
+  </main>
+
+  <nav>
+    <a class="on" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>识别</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M12 13v4M8 20h8M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>排行榜</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>卡片交易</a>
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 7 5-3 5 3-2-7"/></svg>图鉴成就</a>
+  </nav>
+</body>
+</html>
