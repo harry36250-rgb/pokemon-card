@@ -787,4 +787,6 @@ onView = async (view) => {
   }
   scanner.prepare();
 };
-go(location.hash.slice(1));
+// 刷新后只要播放开场（没带 ?skip），一律从主页进入，不停在刷新前的页面
+if (!SKIP && location.hash && location.hash !== '#home') history.replaceState(null, '', location.pathname + location.search);
+go(SKIP ? location.hash.slice(1) : 'home');
