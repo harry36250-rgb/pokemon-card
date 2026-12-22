@@ -40,8 +40,11 @@ async function enter(fast) {
 intro.addEventListener('click', () => enter(false));
 if (/skip/.test(location.search)) enter(true);
 else
-  import('./ball3d.js?v=4')
-    .then((m) => (ball = m.createBall($('ballCanvas'), { theme: BALL_THEME })))
+  import('./ball3d.js?v=5')
+    .then((m) => {
+      ball = m.createBall($('ballCanvas'), { theme: BALL_THEME });
+      if (/[?&]test/.test(location.search)) window.__ball = ball; // 自动化测试逐帧检查用
+    })
     .catch((err) => console.warn('3D 精灵球加载失败', err));
 
 /* ---------------- 菜单和页面切换 ---------------- */

@@ -10,7 +10,7 @@ const THEMES = {
     bottom: { color: 0xc9cdd3, metalness: 1, roughness: 0.22, clearcoat: 0.4, clearcoatRoughness: 0.15, envMapIntensity: 0.8 },
     trim: 0xe2bf6e,
     dome: 0xeef0f3,
-    glow: [255, 236, 214],
+    glow: [255, 238, 214],
     key: 0xfff0e0,
   },
   gold: {
@@ -55,11 +55,11 @@ function brushedTexture() {
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let y = 0; y < H; y++) {
-    const row = 128 + (rnd() - 0.5) * 90;
+    const row = 215 + (rnd() - 0.5) * 34;
     let v = row;
     for (let i = 0; i < W; i++) {
-      v += (row - v) * 0.02 + (rnd() - 0.5) * 6;
-      const g = Math.max(0, Math.min(255, v + (rnd() - 0.5) * 18));
+      v += (row - v) * 0.02 + (rnd() - 0.5) * 3;
+      const g = Math.max(0, Math.min(255, v + (rnd() - 0.5) * 8));
       const k = (y * W + i) * 4;
       img.data[k] = img.data[k + 1] = img.data[k + 2] = g;
       img.data[k + 3] = 255;
@@ -105,13 +105,14 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
 
   const brushed = brushedTexture();
   brushed.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const grain = { roughnessMap: brushed, bumpMap: brushed, bumpScale: 0.35, clearcoatRoughnessMap: brushed };
+  // 纹路只轻轻影响粗糙度和凹凸：正面看几乎看不出，高光扫过时才若隐若现
+  const grain = { roughnessMap: brushed, bumpMap: brushed, bumpScale: 0.06 };
   const topMat = new THREE.MeshPhysicalMaterial({ ...T.top, ...grain });
   const bottomMat = new THREE.MeshPhysicalMaterial({ ...T.bottom, ...grain });
   const trim = new THREE.MeshPhysicalMaterial({ color: T.trim, metalness: 1, roughness: 0.14, clearcoat: 1 });
   const band = new THREE.MeshPhysicalMaterial({ color: 0x060606, metalness: 0.6, roughness: 0.35 });
   // 球壳内壁：深色，打开后被里面的光照亮
-  const inner = new THREE.MeshStandardMaterial({ color: 0x2b1d10, metalness: 0.6, roughness: 0.55, side: THREE.BackSide, emissive: 0x000000, envMapIntensity: 0.15 });
+  const inner = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, metalness: 0.8, roughness: 0.42, side: THREE.BackSide, envMapIntensity: 0.35 });
 
   const ball = new THREE.Group();
   ball.rotation.set(0.18, 0, 0.12);
@@ -145,9 +146,9 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
   const glowMat = new THREE.SpriteMaterial({ map: glowTexture(T.glow), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const glow = new THREE.Sprite(glowMat);
   glow.scale.setScalar(0.4);
-  glow.position.y = -0.15;
+  glow.position.y = 0.02; // 光从球口透出来，掀盖后才看得见
   ball.add(glow);
-  const coreLight = new THREE.PointLight(0xffd9a0, 0, 4, 2);
+  const coreLight = new THREE.PointLight(0xfff4e6, 0, 3, 2);
   coreLight.position.y = -0.3;
   ball.add(coreLight);
 
@@ -206,48 +207,73 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
   }
   raf = requestAnimationFrame(frame);
 
-  /** onFlash：镜头快进到球里、该让页面的白光接上时调用一次 */
+  // 打开动画是一条按时间算的连续曲线：同一时刻的样子只由 s（秒）决定，各段相互重叠，没有停顿
+  const DUR = 1.9;
+  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  const easeIn = (x) => x * x * x;
+  const seg = (s, a, b) => clamp((s - a) / (b - a));
+  let from = null;
+  const camMid = new THREE.Vector3(0, 1.7, 1.6); // 镜头先抬高越过球口
+  const camEnd = new THREE.Vector3(0, 0.35, 0.02); // 再俯冲进球里
+  const camTmp = new THREE.Vector3();
+  const lookEnd = new THREE.Vector3(0, -0.35, 0);
+  const lookNow = new THREE.Vector3();
+  function pose(s) {
+    // 0–0.55s：转回正面、轻轻上浮，按钮亮起
+    const a = ease(seg(s, 0, 0.55));
+    ball.rotation.y = from.rot + (from.target - from.rot) * a;
+    ball.position.y = from.y * (1 - a) + 0.05 * a;
+    domeMat.emissive.setRGB(0.85 * a, 0.82 * a, 0.78 * a);
+    // 0.35–1.2s：上半球绕后面的铰链掀开（先快后慢）
+    const b = easeOut(seg(s, 0.35, 1.2));
+    hinge.rotation.x = -1.7 * b;
+    // 0.55–1.4s：球里的白光慢慢亮起
+    const g = ease(seg(s, 0.55, 1.4));
+    coreLight.intensity = 5 * g;
+    // 0.95–1.9s：镜头加速探进球里，光斑跟着放大铺满画面
+    const c = seg(s, 0.95, DUR);
+    const ci = ease(c);
+    // 二次贝塞尔曲线：起点 → 高处 → 球里，转弯平滑
+    camTmp.lerpVectors(from.cam, camMid, ci);
+    camera.position.lerpVectors(from.cam, camMid, ci).lerp(camTmp.lerpVectors(camMid, camEnd, ci), ci);
+    lookNow.lerpVectors(look, lookEnd, ci);
+    camera.lookAt(lookNow);
+    glowMat.opacity = 0.9 * g;
+    glow.scale.setScalar(0.3 + 0.9 * g + 1.1 * easeIn(c));
+  }
+  function begin() {
+    spin = false;
+    const rot = ball.rotation.y;
+    from = { rot, target: Math.ceil(rot / (Math.PI * 2)) * Math.PI * 2, y: ball.position.y, cam: camera.position.clone() };
+  }
+
+  /** onFlash：镜头快进到球里、该让页面的柔光接上时调用一次 */
   function open(onFlash) {
     return new Promise((resolve) => {
-      spin = false;
-      const startRot = ball.rotation.y;
-      const targetRot = Math.round(startRot / (Math.PI * 2)) * Math.PI * 2;
-      const startY = ball.position.y;
+      begin();
       const start = performance.now();
-      const camStart = camera.position.clone();
-      const camEnd = new THREE.Vector3(0, 0.55, 0.15); // 从上前方探进打开的球口
-      const lookEnd = new THREE.Vector3(0, -0.2, 0);
-      const lookNow = new THREE.Vector3();
       let flashed = false;
       opening = (now) => {
         const s = (now - start) / 1000;
-        // 0–0.45s：转回正面，按钮亮起
-        const a = clamp(s / 0.45);
-        ball.rotation.y = startRot + (targetRot - startRot) * ease(a);
-        ball.position.y = startY * (1 - a);
-        domeMat.emissive.setRGB(0.9 * a, 0.85 * a, 0.75 * a);
-        // 0.4–1.1s：上半球从后面掀开，球里的光逐渐变亮
-        const b = clamp((s - 0.4) / 0.7);
-        hinge.rotation.x = -1.75 * ease(b);
-        glowMat.opacity = b;
-        coreLight.intensity = 6 * b;
-        inner.emissive.setRGB(0.12 * b, 0.07 * b, 0.02 * b);
-        // 0.95–1.65s：镜头探进球里，光斑放大铺满画面
-        const c = clamp((s - 0.95) / 0.7);
-        camera.position.lerpVectors(camStart, camEnd, ease(c));
-        lookNow.lerpVectors(look, lookEnd, ease(c));
-        camera.lookAt(lookNow);
-        glow.scale.setScalar(0.4 + 0.8 * ease(b) + 1.2 * ease(c));
-        if (!flashed && c > 0.45) {
+        pose(Math.min(s, DUR));
+        if (!flashed && s > 1.5) {
           flashed = true;
           onFlash?.();
         }
-        if (s > 1.65) {
+        if (s >= DUR) {
           opening = null;
           resolve();
         }
       };
     });
+  }
+
+  /** 测试用：停掉自动播放，直接渲染打开动画第 s 秒的画面 */
+  function renderAt(s) {
+    cancelAnimationFrame(raf);
+    if (!from) begin();
+    pose(s);
+    renderer.render(scene, camera);
   }
 
   function dispose() {
@@ -256,5 +282,5 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
     renderer.dispose();
     pmrem.dispose();
   }
-  return { open, dispose };
+  return { open, dispose, renderAt };
 }
