@@ -325,3 +325,25 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   .showcase { min-height: 300px; }
   .show-card { width: 150px; }
 }
+
+/* ============ v7：去掉所有边框和方框底板，内容直接放在深色背景上，用留白和柔光分隔 ============ */
+.sec-head { border-bottom: 0; }
+.scope { border: 0; border-radius: 18px; background: radial-gradient(ellipse 70% 60% at 50% 48%, rgba(199,173,114,.10), rgba(0,0,0,0) 70%); box-shadow: none; }
+.scope video { border-radius: 18px; }
+.scope .status { border: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(6px); }
+.guide .ghost { display: none; }
+.scan-right { border: 0; background: none; padding: 0; }
+.recent-box, .progress-box { border: 0; background: none; padding: 0; }
+.mine-head div { border: 0; background: radial-gradient(ellipse at 50% 40%, rgba(199,173,114,.10), rgba(0,0,0,0) 70%); }
+.deck { border: 0; background: none; padding: 0 0 12px; }
+.dl { border: 0; background: rgba(255,255,255,.025); }
+.gtile { border: 0; background: none; }
+.gtile:hover { box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 24px rgba(243,220,160,.18); }
+.tile img { border: 0; }
+.in-decks span, .mi-top .pill { border: 0; background: rgba(199,173,114,.12); }
+.block, .facts, .meta { border-top: 0; }
+.block { padding: 10px 0; }
+.side-nav, .side-nav a { border: 0; }
+.side-nav a em { border: 0; background: rgba(199,173,114,.12); }
+.show-card { margin: 0 auto; }
+.showcase > div { display: grid; justify-items: center; }
