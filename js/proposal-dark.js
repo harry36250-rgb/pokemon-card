@@ -13,30 +13,35 @@ const el = (tag, cls, text) => {
 const intro = $('intro');
 let ball = null;
 let entering = false;
-function finishIntro() {
+// 精灵球配色：默认红银；网址加 ?ball=gold 可切回全金版本
+const BALL_THEME = new URLSearchParams(location.search).get('ball') === 'gold' ? 'gold' : 'redsilver';
+function flash() {
   intro.classList.add('flashing');
+}
+function finishIntro() {
+  flash();
   setTimeout(() => {
     document.body.classList.add('entering');
     intro.classList.add('done');
-  }, 260);
+  }, 120);
   setTimeout(() => {
     ball?.dispose();
     intro.remove();
-  }, 1000);
+  }, 800);
 }
 async function enter(fast) {
   if (entering) return;
   entering = true;
   intro.classList.add('open');
   if (fast || !ball) return finishIntro();
-  await ball.open(); // 按钮亮起 → 上半球掀开 → 镜头冲进球里
+  await ball.open(flash); // 按钮亮起 → 上半球掀开 → 镜头探进球里
   finishIntro();
 }
 intro.addEventListener('click', () => enter(false));
 if (/skip/.test(location.search)) enter(true);
 else
-  import('./ball3d.js')
-    .then((m) => (ball = m.createBall($('ballCanvas'))))
+  import('./ball3d.js?v=4')
+    .then((m) => (ball = m.createBall($('ballCanvas'), { theme: BALL_THEME })))
     .catch((err) => console.warn('3D 精灵球加载失败', err));
 
 /* ---------------- 菜单和页面切换 ---------------- */
