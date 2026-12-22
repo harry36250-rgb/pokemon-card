@@ -347,3 +347,21 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .side-nav a em { border: 0; background: rgba(199,173,114,.12); }
 .show-card { margin: 0 auto; }
 .showcase > div { display: grid; justify-items: center; }
+
+/* ============ 开场 v8：卡牌从精灵球飞出组成卡牌墙，随后菜单滑出 ============ */
+#intro { background: none; }
+#intro::before { content: ""; position: absolute; inset: 0; transition: opacity .55s ease-out;
+  background: radial-gradient(ellipse 50% 42% at 50% 50%, #2a1f0e 0%, #0d0a06 55%, #050403 85%); }
+#intro.clear::before { opacity: 0; }
+#intro.clear { pointer-events: none; }
+#intro.clear .brand, #intro.clear .hint { opacity: 0; }
+body.pretiles .rows .tile { opacity: 0; }
+body.preintro .topbar, body.preintro .home-head, body.preintro .home-tip { opacity: 0; }
+.topbar, .home-head, .home-tip { transition: opacity .7s ease .15s; }
+.side { transition: transform .8s cubic-bezier(.16,.84,.24,1); }
+@media (min-width: 900px) { body.preintro .side { transform: translateX(-102%); } }
+/* 卡牌飞出时盖在精灵球前面，看起来是从球口冲出来的 */
+body.flying .app { position: relative; z-index: 61; }
+body.flying #intro .hint, body.flying #intro .brand { opacity: 0; }
+.home::before, .home::after { transition: opacity .8s ease .2s; }
+body.preintro .home::before, body.preintro .home::after { opacity: 0; }

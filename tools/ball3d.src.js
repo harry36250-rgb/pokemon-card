@@ -278,7 +278,7 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
   const camTmp = new THREE.Vector3();
   const lookEnd = new THREE.Vector3(0, -0.35, 0);
   const lookNow = new THREE.Vector3();
-  function pose(s) {
+  function pose(s, dive = true) {
     // 0–0.55s：转回正面、轻轻上浮，按钮亮起
     const a = ease(seg(s, 0, 0.55));
     ball.rotation.y = from.rot + (from.target - from.rot) * a;
@@ -290,7 +290,7 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
     // 0.55–1.4s：球里的白光慢慢亮起
     const g = ease(seg(s, 0.55, 1.4));
     // 0.95–1.9s：镜头加速探进球里，光斑跟着放大铺满画面
-    const c = seg(s, 0.95, DUR);
+    const c = dive ? seg(s, 0.95, DUR) : 0;
     const ci = ease(c);
     coreLight.intensity = 9 * g * (1 - 0.5 * c);
     // 二次贝塞尔曲线：起点 → 高处 → 球里，转弯平滑
@@ -349,11 +349,42 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
     });
   }
 
+  /**
+   * 另一种开场：球打开、光束迸发，镜头不动。到 0.8s 时调用 onCards（让卡牌从球口飞出来），1.3s 时结束。
+   * 结束后停在最后一帧，由页面把画布淡出。
+   */
+  function burst(onCards) {
+    return new Promise((resolve) => {
+      begin();
+      const start = performance.now();
+      let fired = false;
+      opening = (now) => {
+        const s = (now - start) / 1000;
+        pose(Math.min(s, 1.6), false);
+        if (!fired && s > 0.8) {
+          fired = true;
+          onCards?.();
+        }
+        if (s >= 1.3) resolve();
+      };
+    });
+  }
+
+  /** 球心在画面上的位置（像素），卡牌从这里飞出 */
+  function screenPos() {
+    const v = new THREE.Vector3();
+    ball.getWorldPosition(v);
+    v.project(camera);
+    const w = canvas.clientWidth || innerWidth;
+    const h = canvas.clientHeight || innerHeight;
+    return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h };
+  }
+
   /** 测试用：停掉自动播放，直接渲染打开动画第 s 秒的画面 */
   function renderAt(s) {
     cancelAnimationFrame(raf);
     if (!from) begin();
-    pose(s);
+    pose(s, renderAt.dive !== false);
     renderer.render(scene, camera);
   }
 
@@ -363,5 +394,5 @@ export function createBall(canvas, { theme = 'redsilver' } = {}) {
     renderer.dispose();
     pmrem.dispose();
   }
-  return { open, dispose, renderAt };
+  return { open, burst, screenPos, dispose, renderAt };
 }

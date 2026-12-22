@@ -14,7 +14,13 @@ const intro = $('intro');
 let ball = null;
 let entering = false;
 // 精灵球配色：默认红银；网址加 ?ball=gold 可切回全金版本
-const BALL_THEME = new URLSearchParams(location.search).get('ball') === 'gold' ? 'gold' : 'redsilver';
+const QS = new URLSearchParams(location.search);
+const BALL_THEME = QS.get('ball') === 'gold' ? 'gold' : 'redsilver';
+// 开场方式：默认“卡牌从球里飞出来组成卡牌墙”；网址加 ?intro=zoom 切回“镜头冲进球里”的版本
+const INTRO_MODE = QS.get('intro') === 'zoom' ? 'zoom' : 'burst';
+const SKIP = /skip/.test(location.search);
+if (!SKIP && INTRO_MODE === 'burst') document.body.classList.add('preintro', 'pretiles');
+
 function flash() {
   intro.classList.add('flashing');
 }
@@ -22,6 +28,7 @@ function finishIntro() {
   flash();
   setTimeout(() => {
     document.body.classList.add('entering');
+    document.body.classList.remove('preintro', 'pretiles');
     intro.classList.add('done');
   }, 120);
   setTimeout(() => {
@@ -29,21 +36,68 @@ function finishIntro() {
     intro.remove();
   }, 800);
 }
+
+/** 卡牌墙里看得见的卡，从球心飞到自己在墙上的位置 */
+function flyCards(from) {
+  intro.classList.add('clear'); // 开场的深色底淡出，露出后面的卡牌墙
+  const rows = $('rows');
+  // 卡牌墙整体有倾斜和 1.12 倍缩放，把屏幕上的位移换算回卡牌自己的坐标
+  const m = new DOMMatrix(getComputedStyle(rows).transform);
+  const k = Math.hypot(m.a, m.b) || 1;
+  const ang = Math.atan2(m.b, m.a);
+  const cos = Math.cos(-ang);
+  const sin = Math.sin(-ang);
+  const tiles = [...rows.querySelectorAll('.tile')];
+  let n = 0;
+  for (const t of tiles) {
+    const r = t.getBoundingClientRect();
+    if (r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight) continue;
+    const dx = (from.x - (r.left + r.width / 2)) / k;
+    const dy = (from.y - (r.top + r.height / 2)) / k;
+    const lx = dx * cos - dy * sin;
+    const ly = dx * sin + dy * cos;
+    const spin = (Math.random() - 0.5) * 70;
+    const delay = Math.random() * 380 + n * 6;
+    t.animate(
+      [
+        { transform: `translate(${lx}px, ${ly}px) scale(.12) rotate(${spin}deg)`, opacity: 0 },
+        { opacity: 1, offset: 0.15 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 1000 + Math.random() * 350, delay, easing: 'cubic-bezier(.16,.84,.24,1)', fill: 'backwards' },
+    );
+    n++;
+  }
+  document.body.classList.remove('pretiles');
+  document.body.classList.add('flying');
+  setTimeout(() => intro.classList.add('done'), 650); // 精灵球和光淡出
+  setTimeout(() => document.body.classList.remove('preintro'), 1250); // 卡牌落定后菜单从左侧滑出，标题淡入
+  setTimeout(() => {
+    ball?.dispose();
+    intro.remove();
+    document.body.classList.remove('flying');
+  }, 2400);
+}
+
 async function enter(fast) {
   if (entering) return;
   entering = true;
   intro.classList.add('open');
   if (fast || !ball) return finishIntro();
+  if (INTRO_MODE === 'burst') {
+    await ball.burst(() => flyCards(ball.screenPos()));
+    return;
+  }
   await ball.open(flash); // 按钮亮起 → 上半球掀开 → 镜头探进球里
   finishIntro();
 }
 intro.addEventListener('click', () => enter(false));
-if (/skip/.test(location.search)) enter(true);
+if (SKIP) enter(true);
 else
-  import('./ball3d.js?v=5')
+  import('./ball3d.js?v=8')
     .then((m) => {
       ball = m.createBall($('ballCanvas'), { theme: BALL_THEME });
-      if (/[?&]test/.test(location.search)) window.__ball = ball; // 自动化测试逐帧检查用
+      if (/[?&]test/.test(location.search)) Object.assign(window, { __ball: ball, __fly: () => flyCards(ball.screenPos()) }); // 自动化测试逐帧检查用
     })
     .catch((err) => console.warn('3D 精灵球加载失败', err));
 
